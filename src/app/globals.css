@@ -637,8 +637,19 @@ body:has([data-og-source="true"]) footer {
   bottom: 0;
   z-index: 30;
   padding: 12px 16px calc(12px + var(--safe-bottom));
-  /* Transparent wrapper only — no cream fade/bar over page content. */
-  background: transparent;
+  /* Opaque cream so scrolling form labels don't show through the bar. */
+  background: var(--cream);
+}
+
+/* Cancel / ghost buttons in sticky bars stay opaque over scrolling content. */
+.sticky-action .btn-ghost {
+  background: var(--cream);
+}
+
+.sticky-action .btn-ghost:hover,
+.sticky-action .btn-ghost:active,
+.sticky-action .btn-ghost:focus-visible {
+  background: var(--cream);
 }
 
 .sticky-action-inner {
