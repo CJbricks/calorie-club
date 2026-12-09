@@ -1,8 +1,9 @@
 /**
  * AppShell.js
- * Sticky top chrome: Calorie Club wordmark plus a three-item text-only
- * nav bar (Recipe Book, Meal Plan, Create Shopping List). Designed for a
- * 390px phone — clean labels, large tap targets, no hamburger, no emojis.
+ * Sticky top chrome: Calorie Club wordmark (Mezzotint CF via Adobe Fonts)
+ * plus a three-item text-only nav bar (Recipe Book, Meal Plan, Create
+ * Shopping List). Designed for a 390px phone — clean labels, large tap
+ * targets, no hamburger, no emojis.
  */
 
 "use client";

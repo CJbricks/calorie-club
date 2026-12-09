@@ -69,6 +69,16 @@ button {
   text-align: center;
 }
 
+/* Header title only — Adobe Fonts Mezzotint CF (Libre Bodoni fallback). */
+.app-header .wordmark {
+  font-family: "mezzotint-cf", var(--font-libre-bodoni), Georgia, serif;
+  font-weight: 400;
+  font-style: normal;
+  /* Mezzotint reads a touch smaller than Bodoni at the same px. */
+  font-size: 1.9rem;
+  letter-spacing: 0.01em;
+}
+
 .top-nav {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -371,5 +381,9 @@ button {
 
   .wordmark {
     font-size: 2rem;
+  }
+
+  .app-header .wordmark {
+    font-size: 2.25rem;
   }
 }
