@@ -57,7 +57,173 @@ button {
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
+  /* Room under content so sticky Add recipe / form bars don't cover last cards. */
   padding: 16px 16px calc(96px + var(--safe-bottom));
+}
+
+/* Site footer — cream / charcoal / accent; stacks on phones. Extra bottom
+   padding clears the sticky action button when scrolled to the end. */
+.site-footer {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 16px calc(100px + var(--safe-bottom));
+  border-top: 1px solid var(--border);
+  color: var(--charcoal);
+  background: var(--cream);
+}
+
+.site-footer-inner {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+}
+
+.site-footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.site-footer-logo-link {
+  display: inline-flex;
+  line-height: 0;
+}
+
+.site-footer-logo {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.site-footer-tagline {
+  margin: 4px 0 0;
+  font-family: var(--font-libre-bodoni), Georgia, serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+}
+
+.site-footer-credit {
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgba(46, 44, 44, 0.78);
+}
+
+.site-footer-credit a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.site-footer-icons {
+  display: flex;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.site-footer-icons a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--charcoal);
+  border: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.site-footer-icons a:hover,
+.site-footer-icons a:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+  outline: none;
+}
+
+.site-footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.site-footer-heading {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--charcoal);
+}
+
+.site-footer-links ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.site-footer-links a {
+  font-size: 0.95rem;
+  color: var(--charcoal);
+  text-decoration: none;
+}
+
+.site-footer-links a:hover,
+.site-footer-links a:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  outline: none;
+}
+
+.site-footer-copy {
+  margin: 28px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: rgba(46, 44, 44, 0.7);
+}
+
+.privacy-copy {
+  display: grid;
+  gap: 22px;
+  max-width: 40rem;
+}
+
+.privacy-copy section h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-libre-bodoni), Georgia, serif;
+  font-size: 1.35rem;
+  color: var(--charcoal);
+}
+
+.privacy-copy p,
+.privacy-copy li {
+  margin: 0 0 10px;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: rgba(46, 44, 44, 0.9);
+}
+
+.privacy-copy ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.privacy-copy a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (min-width: 720px) {
+  .site-footer-inner {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 40px;
+    align-items: start;
+  }
 }
 
 /* Home hero — chamonixhouse-style aspect banner + cream carousel bar.
@@ -744,6 +910,10 @@ body:has([data-og-source="true"]) footer {
 @media (min-width: 768px) {
   .app-main {
     padding: 24px 24px 120px;
+  }
+
+  .site-footer {
+    padding: 36px 24px calc(112px + var(--safe-bottom));
   }
 
   .top-nav a {
