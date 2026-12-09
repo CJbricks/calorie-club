@@ -10,7 +10,8 @@ Accepted env names (Marketplace may set several of these):
 ## Easiest path: Vercel Marketplace → Supabase
 
 Project: **calorie-club** on team **CJ Christian's projects**  
-Production URL: https://calorie-club-plum.vercel.app
+Production URL: https://calorieclub.app  
+(Legacy host `calorie-club-plum.vercel.app` permanently redirects to the production domain.)
 
 ### 1. Add Supabase from Vercel
 
@@ -36,14 +37,14 @@ In Supabase: **Authentication → URL Configuration**
 **Site URL**
 
 ```text
-https://calorie-club-plum.vercel.app
+https://calorieclub.app
 ```
 
 **Redirect URLs** (add all of these)
 
 ```text
-https://calorie-club-plum.vercel.app/auth/callback
-https://calorie-club-plum.vercel.app/**
+https://calorieclub.app/auth/callback
+https://calorieclub.app/**
 https://*-cj-christians-projects.vercel.app/auth/callback
 https://*-cj-christians-projects.vercel.app/**
 http://localhost:3000/auth/callback
@@ -62,15 +63,18 @@ The `*` preview patterns cover Vercel preview deployments. Localhost is for deve
 
 Individual migration files under `supabase/migrations/` remain for reference; `setup_all.sql` is the one to paste.
 
-If the project already ran an older `setup_all.sql`, also run
-[`supabase/migrations/20261209_create_household_rpc.sql`](supabase/migrations/20261209_create_household_rpc.sql)
-so household create is atomic (and `households_select` matches the live policy).
+If the project already ran an older `setup_all.sql`, also run:
+
+- [`supabase/migrations/20261209_create_household_rpc.sql`](supabase/migrations/20261209_create_household_rpc.sql)
+  so household create is atomic (and `households_select` matches the live policy).
+- [`supabase/migrations/20261209_revoke_invite_lookup_anon.sql`](supabase/migrations/20261209_revoke_invite_lookup_anon.sql)
+  so `find_household_by_invite` is signed-in only (`anon` cannot execute it).
 
 ### 5. Smoke-check in the app
 
 1. Open production (or a preview that has the env vars).
 2. Open the header **Account** icon (or **Sign in** / `/account`).
-3. Enter an email → open the magic link on the phone.
+3. Enter an email → open the sign-in link on the phone, in the **same browser**.
 4. First sign-in creates a household. Share the invite link/code with your partner.
 5. On first sign-in, if the phone already has recipes in IndexedDB, accept the **upload local data** prompt once.
 
