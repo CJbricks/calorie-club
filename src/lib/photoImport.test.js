@@ -5,11 +5,32 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  blankOptionalText,
   DEFAULT_PHOTO_IMPORT_MODEL,
   mapPhotoRecipeToApp,
   photoRecipeSchema,
   resolvePhotoImportModel,
 } from "@/lib/photoImport";
+
+describe("blankOptionalText", () => {
+  it("blanks null, undefined, empty, and placeholder strings", () => {
+    expect(blankOptionalText(null)).toBe("");
+    expect(blankOptionalText(undefined)).toBe("");
+    expect(blankOptionalText("")).toBe("");
+    expect(blankOptionalText("   ")).toBe("");
+    expect(blankOptionalText("null")).toBe("");
+    expect(blankOptionalText("NULL")).toBe("");
+    expect(blankOptionalText(" None ")).toBe("");
+    expect(blankOptionalText("n/a")).toBe("");
+    expect(blankOptionalText("N/A")).toBe("");
+    expect(blankOptionalText("unknown")).toBe("");
+  });
+
+  it("keeps real text trimmed", () => {
+    expect(blankOptionalText(" Dessert Person ")).toBe("Dessert Person");
+    expect(blankOptionalText("p. 112")).toBe("p. 112");
+  });
+});
 
 describe("photoRecipeSchema", () => {
   it("fills defaults for sparse model output", () => {
@@ -73,6 +94,23 @@ describe("mapPhotoRecipeToApp", () => {
     expect(recipe.steps[0].text).toMatch(/350/);
     expect(recipe.sourceUrl).toBe("");
     expect(recipe.photoDataUrl).toBe("");
+  });
+
+  it("blanks placeholder strings on optional draft fields", () => {
+    const recipe = mapPhotoRecipeToApp({
+      foundRecipe: true,
+      title: "Soup",
+      notes: "null",
+      book: "None",
+      page: "n/a",
+      ingredients: ["2 cups broth, unknown"],
+      steps: ["Simmer."],
+    });
+
+    expect(recipe.book).toBe("");
+    expect(recipe.page).toBe("");
+    expect(recipe.prepNotes).toBe("");
+    expect(recipe.ingredients[0].note).toBe("");
   });
 
   it("throws a friendly error when foundRecipe is false", () => {
