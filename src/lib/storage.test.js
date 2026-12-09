@@ -63,6 +63,28 @@ describe("storage seed + export/import", () => {
   it("rejects bad import payloads", async () => {
     await expect(importData({})).rejects.toThrow(/missing/i);
   });
+
+  it("persists isFavorite and defaults missing flags on import", async () => {
+    const data = await loadAppData();
+    data.recipes[0] = { ...data.recipes[0], isFavorite: true };
+    await saveAppData(data);
+
+    const exported = await exportData();
+    expect(exported.recipes[0].isFavorite).toBe(true);
+
+    // Older export shape without isFavorite still imports cleanly.
+    const legacy = {
+      ...exported,
+      recipes: exported.recipes.map(({ isFavorite: _drop, ...rest }, index) =>
+        index === 0 ? rest : { ...rest, isFavorite: true },
+      ),
+    };
+    await __resetStorageForTests();
+    await importData(legacy);
+    const restored = await loadAppData();
+    expect(restored.recipes[0].isFavorite).toBe(false);
+    expect(restored.recipes[1].isFavorite).toBe(true);
+  });
 });
 
 describe("dates helpers used by plan math", () => {

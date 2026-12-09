@@ -9,6 +9,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { pendingAutoLogs } from "@/lib/eaten";
+import { withFavoriteToggled } from "@/lib/favorites";
 import {
   exportData,
   importData,
@@ -107,6 +108,21 @@ export function DataProvider({ children }) {
     [persist],
   );
 
+  const toggleRecipeFavorite = useCallback(
+    async (id) => {
+      await persist((d) => {
+        const idx = d.recipes.findIndex((r) => r.id === id);
+        if (idx < 0) return d;
+        d.recipes[idx] = {
+          ...withFavoriteToggled(d.recipes[idx]),
+          updatedAt: new Date().toISOString(),
+        };
+        return d;
+      });
+    },
+    [persist],
+  );
+
   const upsertMealEntry = useCallback(
     async (entry) => {
       await persist((d) => {
@@ -195,6 +211,7 @@ export function DataProvider({ children }) {
       refresh,
       upsertRecipe,
       deleteRecipe,
+      toggleRecipeFavorite,
       upsertMealEntry,
       removeMealEntry,
       updateShopping,
@@ -220,6 +237,7 @@ export function DataProvider({ children }) {
       refresh,
       upsertRecipe,
       deleteRecipe,
+      toggleRecipeFavorite,
       upsertMealEntry,
       removeMealEntry,
       updateShopping,

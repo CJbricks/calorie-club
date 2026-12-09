@@ -1,7 +1,7 @@
 /**
  * recipes/[id]/page.js
- * Recipe detail view: cook/edit, "We made this" usage tracking, and
- * undo for auto-logged past meal-plan days.
+ * Recipe detail view: Family Favorite star, cook/edit, "We made this"
+ * usage tracking, and undo for auto-logged past meal-plan days.
  */
 
 "use client";
@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { FavoriteStar } from "@/components/FavoriteStar";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { useAppData } from "@/components/DataProvider";
 import { RECIPE_CATEGORIES } from "@/lib/constants";
@@ -20,13 +21,21 @@ import {
   makeEatenId,
   normalizeCategories,
 } from "@/lib/eaten";
+import { isFavorite } from "@/lib/favorites";
 import { formatIngredientLine } from "@/lib/ingredients";
 
 export default function RecipeDetailPage() {
   const params = useParams();
   const router = useRouter();
-  const { ready, recipes, eatenLog, deleteRecipe, addEatenLog, removeEatenLogMatch } =
-    useAppData();
+  const {
+    ready,
+    recipes,
+    eatenLog,
+    deleteRecipe,
+    addEatenLog,
+    removeEatenLogMatch,
+    toggleRecipeFavorite,
+  } = useAppData();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [status, setStatus] = useState("");
 
@@ -51,6 +60,7 @@ export default function RecipeDetailPage() {
   }
 
   const cats = normalizeCategories(recipe);
+  const favorited = isFavorite(recipe);
 
   async function markMade() {
     await addEatenLog({
@@ -69,7 +79,16 @@ export default function RecipeDetailPage() {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={recipe.photoDataUrl} alt="" className="recipe-photo" style={{ marginBottom: 16 }} />
       ) : null}
-      <h1 className="section-title">{recipe.title}</h1>
+      <div className="recipe-detail-title-row">
+        <h1 className="section-title" style={{ marginBottom: 0, flex: 1 }}>
+          {recipe.title}
+        </h1>
+        <FavoriteStar
+          favorited={favorited}
+          size="lg"
+          onToggle={() => toggleRecipeFavorite(recipe.id)}
+        />
+      </div>
       <p className="muted" style={{ marginTop: 0 }}>
         {cats
           .map((id) => RECIPE_CATEGORIES.find((c) => c.id === id)?.label || id)
