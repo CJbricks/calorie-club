@@ -40,6 +40,8 @@ export function recipeToRow(recipe, householdId) {
     categories,
     tags: Array.isArray(recipe.tags) ? recipe.tags : [],
     source_url: String(recipe.sourceUrl || ""),
+    // sourceName is additive (PR #6 import-from-link); blank when absent.
+    source_name: String(recipe.sourceName || ""),
     servings: recipe.servings == null || recipe.servings === "" ? null : Number(recipe.servings),
     prep_minutes: Number(recipe.prepMinutes) || 0,
     cook_minutes: Number(recipe.cookMinutes) || 0,
@@ -69,6 +71,7 @@ export function rowToRecipe(row) {
     categories: normalizeCategories({ categories: row.categories }),
     tags: Array.isArray(row.tags) ? row.tags : [],
     sourceUrl: row.source_url || "",
+    sourceName: row.source_name || "",
     servings: row.servings == null ? "" : Number(row.servings),
     prepMinutes: Number(row.prep_minutes) || 0,
     cookMinutes: Number(row.cook_minutes) || 0,

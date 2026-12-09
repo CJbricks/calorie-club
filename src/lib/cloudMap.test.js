@@ -25,6 +25,7 @@ describe("recipe mapping", () => {
       categories: ["dinner", "quick"],
       tags: ["weeknight"],
       sourceUrl: "https://example.com",
+      sourceName: "Example Kitchen",
       servings: 4,
       prepMinutes: 10,
       cookMinutes: 75,
@@ -45,6 +46,7 @@ describe("recipe mapping", () => {
     expect(row.is_favorite).toBe(true);
     expect(row.is_sample).toBe(false);
     expect(row.source_url).toBe("https://example.com");
+    expect(row.source_name).toBe("Example Kitchen");
     expect(row.cook_minutes).toBe(75);
     expect(row.oven_temp).toBe("350");
     expect(row.oven_temp_unit).toBe("F");
@@ -54,12 +56,13 @@ describe("recipe mapping", () => {
     expect(back.isFavorite).toBe(true);
     expect(back.categories).toEqual(["dinner", "quick"]);
     expect(back.sourceUrl).toBe("https://example.com");
+    expect(back.sourceName).toBe("Example Kitchen");
     expect(back.cookMinutes).toBe(75);
     expect(back.ovenTemp).toBe(350);
     expect(back.ovenTempUnit).toBe("F");
   });
 
-  it("defaults missing oven temp fields from older rows", () => {
+  it("defaults missing oven temp and source name from older rows", () => {
     const back = rowToRecipe({
       id: "legacy",
       title: "Soup",
@@ -70,6 +73,7 @@ describe("recipe mapping", () => {
     });
     expect(back.ovenTemp).toBe("");
     expect(back.ovenTempUnit).toBe("F");
+    expect(back.sourceName).toBe("");
   });
 });
 
