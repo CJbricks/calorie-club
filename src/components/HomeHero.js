@@ -90,10 +90,12 @@ export function HomeHero() {
         <p
           style={{
             margin: "8px 0 0",
-            color: "rgba(250, 243, 222, 0.9)",
+            color: "rgba(250, 243, 222, 0.96)",
             fontFamily: "var(--font-libre-franklin), Helvetica, sans-serif",
-            fontSize: "0.9rem",
+            fontSize: "0.95rem",
+            fontWeight: 600,
             maxWidth: 280,
+            textShadow: "0 1px 2px rgba(46, 44, 44, 0.35)",
           }}
         >
           Recipes, plans, and lists for the kitchen
