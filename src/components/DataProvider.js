@@ -39,6 +39,7 @@ export function DataProvider({ children }) {
           rangeStart: "",
           rangeEnd: "",
           savedLists: [],
+          suppressPlanItems: false,
         },
         meta: {},
       };
@@ -207,6 +208,7 @@ export function DataProvider({ children }) {
         rangeStart: "",
         rangeEnd: "",
         savedLists: [],
+        suppressPlanItems: false,
       },
       refresh,
       upsertRecipe,

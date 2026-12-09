@@ -27,6 +27,8 @@ const EMPTY_ROOT = () => ({
     rangeStart: "",
     rangeEnd: "",
     savedLists: [],
+    // When true, plan ingredients stay hidden until "Build list from plan".
+    suppressPlanItems: false,
   },
   meta: {
     seeded: false,
@@ -58,7 +60,11 @@ function migrateRoot(root) {
     recipes: (base.recipes || []).map(migrateRecipe),
     mealEntries: Array.isArray(base.mealEntries) ? base.mealEntries : [],
     eatenLog: Array.isArray(base.eatenLog) ? base.eatenLog : [],
-    shopping: { ...EMPTY_ROOT().shopping, ...(base.shopping || {}) },
+    shopping: {
+      ...EMPTY_ROOT().shopping,
+      ...(base.shopping || {}),
+      suppressPlanItems: Boolean(base.shopping?.suppressPlanItems),
+    },
     meta: { ...EMPTY_ROOT().meta, ...(base.meta || {}) },
   };
 }

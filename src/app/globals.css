@@ -462,6 +462,33 @@ button {
   margin-bottom: 8px;
 }
 
+/* Shopping list header: Clear is visible but secondary / easy to miss-tap-proof. */
+.shopping-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 12px;
+}
+
+.shopping-clear-btn {
+  min-height: 44px;
+  min-width: 72px;
+  padding: 8px 14px;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  border-style: dashed;
+  flex-shrink: 0;
+}
+
+.shopping-clear-dialog {
+  background: var(--cream) !important;
+  color: var(--charcoal) !important;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+}
+
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));

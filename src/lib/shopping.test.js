@@ -6,8 +6,11 @@
 import { describe, expect, it } from "vitest";
 import {
   buildShoppingList,
+  clearCurrentShoppingList,
   groupBySection,
   guessSection,
+  mergeShoppingState,
+  shoppingListHasItems,
   shoppingListToText,
 } from "@/lib/shopping";
 
@@ -86,5 +89,36 @@ describe("shoppingListToText", () => {
     expect(text).toContain("DAIRY");
     expect(text).toContain("milk");
     expect(text).not.toContain("done");
+  });
+});
+
+describe("clearCurrentShoppingList", () => {
+  it("blanks checks, manuals, and plan rows without touching saved lists or range", () => {
+    const generated = buildShoppingList([{ recipeId: "r1", servings: 2 }], recipes);
+    const shopping = {
+      rangeStart: "2026-12-08",
+      rangeEnd: "2026-12-14",
+      checkedKeys: [generated[0].key || "x"],
+      manualItems: [{ id: "m1", key: "manual-m1", item: "paper towels", section: "other" }],
+      sectionOverrides: { milk: "pantry" },
+      savedLists: [{ id: "list-1", text: "keep me" }],
+      suppressPlanItems: false,
+    };
+
+    const before = mergeShoppingState(generated, shopping);
+    expect(shoppingListHasItems(before)).toBe(true);
+
+    const cleared = clearCurrentShoppingList(shopping);
+    expect(cleared.checkedKeys).toEqual([]);
+    expect(cleared.manualItems).toEqual([]);
+    expect(cleared.sectionOverrides).toEqual({});
+    expect(cleared.suppressPlanItems).toBe(true);
+    expect(cleared.rangeStart).toBe("2026-12-08");
+    expect(cleared.rangeEnd).toBe("2026-12-14");
+    expect(cleared.savedLists).toEqual([{ id: "list-1", text: "keep me" }]);
+
+    const after = mergeShoppingState(generated, cleared);
+    expect(after).toEqual([]);
+    expect(shoppingListHasItems(after)).toBe(false);
   });
 });

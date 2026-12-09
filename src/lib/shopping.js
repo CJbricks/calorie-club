@@ -207,16 +207,18 @@ export function mergeShoppingState(generated, saved = {}) {
   const checked = new Set(saved.checkedKeys || []);
   const sections = saved.sectionOverrides || {};
   const manuals = saved.manualItems || [];
-
-  const fromPlan = generated.map((item) => {
-    const key = itemKey(item);
-    return {
-      ...item,
-      section: sections[key] || item.section,
-      checked: checked.has(key),
-      key,
-    };
-  });
+  // After Clear, hide plan-derived rows until "Build list from plan".
+  const fromPlan = saved.suppressPlanItems
+    ? []
+    : generated.map((item) => {
+        const key = itemKey(item);
+        return {
+          ...item,
+          section: sections[key] || item.section,
+          checked: checked.has(key),
+          key,
+        };
+      });
 
   const manualRows = manuals.map((m) => ({
     ...m,
@@ -226,6 +228,25 @@ export function mergeShoppingState(generated, saved = {}) {
   }));
 
   return [...fromPlan, ...manualRows];
+}
+
+/**
+ * Blank the current shopping list workspace without touching recipes,
+ * meal plan entries, date range, or saved-in-app list copies.
+ */
+export function clearCurrentShoppingList(shopping = {}) {
+  return {
+    ...shopping,
+    checkedKeys: [],
+    manualItems: [],
+    sectionOverrides: {},
+    suppressPlanItems: true,
+  };
+}
+
+/** True when the on-screen shopping list has at least one row. */
+export function shoppingListHasItems(items) {
+  return Array.isArray(items) && items.length > 0;
 }
 
 export function itemKey(item) {
