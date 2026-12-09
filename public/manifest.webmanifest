@@ -1,0 +1,30 @@
+{
+  "name": "Calorie Club",
+  "short_name": "Calorie Club",
+  "description": "A meal planner for busy families.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF3DE",
+  "theme_color": "#FAF3DE",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

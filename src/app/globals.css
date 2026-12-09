@@ -1,0 +1,384 @@
+/**
+ * globals.css
+ * App-wide mobile-first styles: safe-area padding, sticky bars, and a
+ * few utilities Chakra does not cover on its own.
+ */
+
+:root {
+  --cream: #faf3de;
+  --charcoal: #2e2c2c;
+  --accent: #eb4622;
+  --danger: #b92f2d;
+  --border: rgba(46, 44, 44, 0.15);
+  --input-bg: #f7f7f7;
+  --header-h: 108px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+.app-shell {
+  min-height: 100dvh;
+  background: var(--cream);
+  color: var(--charcoal);
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--cream);
+  border-bottom: 1px solid var(--border);
+  padding-top: var(--safe-top);
+}
+
+.app-main {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px 16px calc(96px + var(--safe-bottom));
+}
+
+.wordmark {
+  font-family: var(--font-libre-bodoni), Georgia, serif;
+  color: var(--accent);
+  font-size: 1.65rem;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.top-nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 0 8px 10px;
+}
+
+.top-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 6px 4px;
+  text-align: center;
+  font-family: var(--font-libre-franklin), Helvetica, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--charcoal);
+  border-bottom: 2px solid transparent;
+}
+
+.top-nav a[aria-current="page"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.top-nav .nav-icon {
+  font-size: 1.05rem;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 2px solid var(--charcoal);
+  border-radius: 0;
+  background: var(--charcoal);
+  color: #fff;
+  font-family: var(--font-libre-franklin), Helvetica, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--charcoal);
+}
+
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.sticky-action {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  padding: 12px 16px calc(12px + var(--safe-bottom));
+  background: linear-gradient(180deg, rgba(250, 243, 222, 0) 0%, var(--cream) 28%, var(--cream) 100%);
+}
+
+.sticky-action-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  gap: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.field label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.field input,
+.field textarea,
+.field select {
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--input-bg);
+  color: var(--charcoal);
+  font-size: 1rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.field input[type="date"] {
+  /* iOS/Android date inputs can ignore width without this. */
+  min-width: 0;
+  max-width: 100%;
+}
+
+.field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  outline: none;
+  background: #fff;
+  border-color: var(--accent);
+}
+
+.card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.section-title {
+  font-family: var(--font-libre-bodoni), Georgia, serif;
+  color: var(--accent);
+  font-size: 1.6rem;
+  letter-spacing: 0.02em;
+  margin: 0 0 8px;
+}
+
+.muted {
+  color: rgba(46, 44, 44, 0.7);
+  font-size: 0.95rem;
+}
+
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.check-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+
+.check-row.done span {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(46, 44, 44, 0.45);
+  z-index: 50;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 51;
+  max-height: min(88dvh, 720px);
+  overflow: auto;
+  background: var(--cream);
+  border-top: 2px solid var(--charcoal);
+  padding: 12px 16px calc(16px + var(--safe-bottom));
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+}
+
+.sheet-handle {
+  width: 42px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(46, 44, 44, 0.25);
+  margin: 4px auto 12px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--charcoal);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chip.active {
+  background: var(--charcoal);
+  border-color: var(--charcoal);
+  color: var(--cream);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.day-cell {
+  min-height: 64px;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 12px;
+  padding: 6px 4px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.day-cell.outside {
+  opacity: 0.35;
+}
+
+.day-cell.today {
+  border-color: var(--accent);
+}
+
+.day-cell.selected {
+  background: var(--charcoal);
+  color: var(--cream);
+  border-color: var(--charcoal);
+}
+
+.day-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin: 4px auto 0;
+}
+
+.day-cell.selected .day-dot {
+  background: var(--cream);
+}
+
+.recipe-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 12px;
+  background: rgba(46, 44, 44, 0.06);
+}
+
+.kitchen-text {
+  font-size: 1.15rem;
+  line-height: 1.55;
+}
+
+@media (min-width: 768px) {
+  .app-main {
+    padding: 24px 24px 120px;
+  }
+
+  .top-nav a {
+    font-size: 0.8rem;
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .wordmark {
+    font-size: 2rem;
+  }
+}

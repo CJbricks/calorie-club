@@ -1,0 +1,101 @@
+/**
+ * AppShell.js
+ * Sticky top chrome: Calorie Club wordmark plus a three-item nav bar
+ * (Recipe Book, Meal Plan, Create Shopping List). Designed for a 390px
+ * phone — short labels with icons, large tap targets, no hamburger.
+ */
+
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const NAV = [
+  { href: "/", label: "Recipe Book", icon: "📖", match: (p) => p === "/" || p.startsWith("/recipes") },
+  { href: "/plan", label: "Meal Plan", icon: "📅", match: (p) => p.startsWith("/plan") },
+  {
+    href: "/shopping",
+    label: "Create Shopping List",
+    icon: "🛒",
+    match: (p) => p.startsWith("/shopping"),
+  },
+];
+
+export function AppShell({ children, title }) {
+  const pathname = usePathname();
+  const hideChrome = pathname.includes("/cook");
+
+  if (hideChrome) {
+    return <div className="app-shell">{children}</div>;
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="app-header">
+        <div style={{ padding: "12px 16px 6px" }}>
+          <div className="wordmark">Calorie Club</div>
+          {title ? (
+            <p
+              className="muted"
+              style={{ textAlign: "center", margin: "4px 0 0", fontSize: "0.85rem" }}
+            >
+              {title}
+            </p>
+          ) : null}
+        </div>
+        <nav className="top-nav" aria-label="Main">
+          {NAV.map((item) => {
+            const current = item.match(pathname);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={current ? "page" : undefined}
+              >
+                <span className="nav-icon" aria-hidden>
+                  {item.icon}
+                </span>
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </header>
+      <main className="app-main">{children}</main>
+      <footer
+        style={{
+          maxWidth: 960,
+          margin: "0 auto",
+          padding: "8px 16px calc(12px + var(--safe-bottom))",
+          textAlign: "center",
+        }}
+      >
+        <p className="muted" style={{ margin: 0, fontSize: "0.72rem", letterSpacing: "0.02em" }}>
+          Photos by{" "}
+          <a
+            href="https://unsplash.com/@soroushkarimi"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "inherit", textDecoration: "underline" }}
+          >
+            Soroush Karimi
+          </a>
+          {" & "}
+          <a
+            href="https://unsplash.com/@beccatapert"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "inherit", textDecoration: "underline" }}
+          >
+            Becca Tapert
+          </a>{" "}
+          on Unsplash
+          {" · "}
+          <Link href="/settings" style={{ color: "inherit", textDecoration: "underline" }}>
+            Settings
+          </Link>
+        </p>
+      </footer>
+    </div>
+  );
+}

@@ -1,1 +1,79 @@
-# calorie-club
+# Calorie Club
+
+A mobile-first recipe, meal-plan, and shopping-list web app for the kitchen.
+Built for CJ’s wife to use on her phone (about 390px wide), with a layout that
+also widens cleanly on tablet and desktop.
+
+**Title / description:** Calorie Club — *A meal planner for busy families.*
+
+## Stack
+
+- Plain JavaScript (no TypeScript)
+- Next.js App Router + React 19
+- Chakra UI v3 (`createSystem`) for theming
+- Vitest for unit tests
+- Local IndexedDB storage (swap-ready for a cloud DB later)
+- Deploys on Vercel with **no env vars required**
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+```bash
+npm test      # unit tests
+npm run lint  # eslint
+npm run build # production build
+npm start     # serve the build
+```
+
+## What each part does
+
+### Top navigation (3 items)
+
+| Item | Route | Purpose |
+|------|-------|---------|
+| **Recipe Book** | `/` | Saved recipes: categories, search, favorites, add/view/edit/cook |
+| **Meal Plan** | `/plan` | Week calendar (default) / month toggle; dinners + prep notes; shopping jump |
+| **Create Shopping List** | `/shopping` | Build a list from a date range of the plan |
+
+Settings / backup live at `/settings` (linked from the footer), so the top bar stays at three items.
+
+### Features
+
+- **Recipe Book categories** — Breakfast, Dinner, Desserts, Quick Meal Ideas (multi-select). Free-form tags are secondary.
+- **Usage tracking** — “We made this” plus auto-log of past meal-plan days; shows “Made N times, last on…”, Family Favorites sort, undo.
+- **What do we eat tonight?** — Family Favorite suggestions or a Try Something New quiz that opens recipe-site searches and can save a recipe from a pasted link (title + URL + category for now).
+- **Recipes** — photo (local), servings, times, calories/serving, ingredients, steps, prep notes. Cook mode scales servings, checks off steps/ingredients, wake lock when supported.
+- **Meal plan** — breakfast / lunch / dinner / snack. Thumb-friendly day sheet.
+- **Shopping list** — combine/scale ingredients, store sections, Save to Phone (Web Share), Text List (`sms:`), Copy, Download .txt, save in app.
+- **Data** — IndexedDB via `src/lib/storage.js`. Export / import JSON. Sample recipes on first run.
+- **PWA** — manifest + icons for Add to Home Screen.
+
+### Folder map
+
+```
+src/app/           Next.js routes (Recipe Book, plan, shopping, settings, cook)
+src/components/    Shell, hero, tonight picker, forms, bottom sheet, data provider
+src/lib/           Storage, dates, units, ingredients, shopping, plan, share, eaten, tonight, seed, theme
+public/            Manifest, icons, hero image
+```
+
+Every file under `src/` starts with a short plain-English header comment.
+
+### Design notes
+
+Look borrowed from chamonixhouse.com: cream `#FAF3DE`, charcoal `#2E2C2C`, accent `#EB4622`, Libre Bodoni headings, Libre Franklin UI, square buttons, 12px photo/card radius. Phone-first: large tap targets (44px+), sticky primary actions, safe-area insets, bottom sheets, no hover-only actions.
+
+## Photos & credits
+
+- Hero (`public/hero-kitchen.jpg`): [Soroush Karimi](https://unsplash.com/@soroushkarimi) on Unsplash. Cover crop uses `object-position: 38% 45%` for phone.
+- Share / Open Graph (`src/app/opengraph-image.jpg`, `twitter-image.jpg`): [Becca Tapert](https://unsplash.com/@beccatapert) on Unsplash. Alt text: “Calorie Club”.
+
+## Later (not in v1)
+
+In-app search results and auto-importing ingredients from a recipe URL are planned for the database/server phase. v1 only opens external site searches and stores link + title + category.
