@@ -279,7 +279,7 @@ export function importRecipeFromHtml(html, pageUrl) {
   const node = findRecipeInHtml(html);
   if (!node) {
     throw new Error(
-      "No recipe found on that page. Try another link, or type the recipe in (photo import comes later).",
+      "No recipe found on that page. Try another link, Paste text, or From photo.",
     );
   }
   return mapSchemaRecipeToApp(node, {

@@ -84,6 +84,13 @@ export default function PrivacyPage() {
             keep a link back to the original source on the recipe when the import
             succeeds. We don{"\u2019"}t claim ownership of that content.
           </p>
+          <p>
+            From-photo import sends temporary photos to a vision model through
+            Vercel{"\u2019"}s AI Gateway so we can pre-fill the form. Those photos
+            are not saved in Calorie Club. Only a daily count of imports per
+            household is stored. You review and tap Save before anything is kept
+            as a recipe.
+          </p>
         </section>
 
         <section>

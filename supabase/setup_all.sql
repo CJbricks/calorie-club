@@ -1,7 +1,8 @@
 -- Calorie Club — combined Supabase setup (idempotent)
 -- Paste this once into the Supabase SQL Editor and Run.
 -- Safe to re-run: uses IF NOT EXISTS / CREATE OR REPLACE / DROP POLICY IF EXISTS.
--- Covers: household sharing + recipe source_name + oven temp columns.
+-- Covers: household sharing + recipe source_name + oven temp + book/page
+-- + photo import usage.
 
 create extension if not exists "pgcrypto";
 
@@ -38,6 +39,8 @@ create table if not exists public.recipes (
   tags jsonb not null default '[]'::jsonb,
   source_url text not null default '',
   source_name text not null default '',
+  book text not null default '',
+  page text not null default '',
   servings numeric,
   prep_minutes integer not null default 0,
   cook_minutes integer not null default 0,
@@ -63,6 +66,12 @@ alter table public.recipes
 
 alter table public.recipes
   add column if not exists oven_temp_unit text not null default 'F';
+
+alter table public.recipes
+  add column if not exists book text not null default '';
+
+alter table public.recipes
+  add column if not exists page text not null default '';
 
 alter table public.recipes
   add column if not exists is_sample boolean not null default false;
@@ -91,6 +100,16 @@ begin
 end $$;
 
 create index if not exists recipes_household_id_idx on public.recipes (household_id);
+
+create table if not exists public.photo_import_usage (
+  household_id uuid not null references public.households (id) on delete cascade,
+  day date not null,
+  count integer not null default 0 check (count >= 0),
+  primary key (household_id, day)
+);
+
+create index if not exists photo_import_usage_day_idx
+  on public.photo_import_usage (day);
 
 create table if not exists public.meal_entries (
   id text primary key,
@@ -172,6 +191,7 @@ alter table public.recipes enable row level security;
 alter table public.meal_entries enable row level security;
 alter table public.eaten_log enable row level security;
 alter table public.shopping_state enable row level security;
+alter table public.photo_import_usage enable row level security;
 
 -- Households: creators or members can read; authenticated users can create; owners update
 drop policy if exists households_select on public.households;
@@ -234,6 +254,11 @@ create policy shopping_state_all on public.shopping_state
   for all to authenticated
   using (public.is_household_member(household_id))
   with check (public.is_household_member(household_id));
+
+drop policy if exists photo_import_usage_select on public.photo_import_usage;
+create policy photo_import_usage_select on public.photo_import_usage
+  for select to authenticated
+  using (public.is_household_member(household_id));
 
 -- Invite lookup without exposing every household row.
 create or replace function public.find_household_by_invite(code text)
@@ -377,3 +402,63 @@ $$;
 
 revoke all on function public.create_household(text) from public;
 grant execute on function public.create_household(text) to authenticated;
+
+-- Daily photo-import cap (default 25 / household / UTC day).
+create or replace function public.try_consume_photo_import(p_daily_limit integer default 25)
+returns table (
+  allowed boolean,
+  used integer,
+  daily_limit integer
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  hid uuid := public.current_household_id();
+  today date := (timezone('utc', now()))::date;
+  current_count integer := 0;
+  next_count integer;
+begin
+  if auth.uid() is null then
+    raise exception 'Not authenticated';
+  end if;
+
+  if hid is null then
+    raise exception 'No household';
+  end if;
+
+  if p_daily_limit is null or p_daily_limit < 1 then
+    p_daily_limit := 25;
+  end if;
+
+  insert into public.photo_import_usage (household_id, day, count)
+  values (hid, today, 0)
+  on conflict (household_id, day) do nothing;
+
+  select u.count into current_count
+  from public.photo_import_usage u
+  where u.household_id = hid and u.day = today
+  for update;
+
+  if current_count is null then
+    current_count := 0;
+  end if;
+
+  if current_count >= p_daily_limit then
+    return query select false, current_count, p_daily_limit;
+    return;
+  end if;
+
+  next_count := current_count + 1;
+
+  update public.photo_import_usage
+  set count = next_count
+  where household_id = hid and day = today;
+
+  return query select true, next_count, p_daily_limit;
+end;
+$$;
+
+revoke all on function public.try_consume_photo_import(integer) from public;
+grant execute on function public.try_consume_photo_import(integer) to authenticated;

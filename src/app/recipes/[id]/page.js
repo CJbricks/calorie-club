@@ -128,6 +128,16 @@ export default function RecipeDetailPage() {
           </a>
         </p>
       ) : null}
+      {recipe.book || recipe.page ? (
+        <p className="muted" style={{ marginTop: 0 }}>
+          {[
+            recipe.book ? recipe.book : null,
+            recipe.page ? `p. ${String(recipe.page).replace(/^p\.?\s*/i, "")}` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      ) : null}
 
       {status ? (
         <p className="card" style={{ padding: 12 }} role="status">

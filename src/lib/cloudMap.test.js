@@ -54,6 +54,8 @@ describe("recipe mapping", () => {
       tags: ["weeknight"],
       sourceUrl: "https://example.com",
       sourceName: "Example Kitchen",
+      book: "Dessert Person",
+      page: "112",
       servings: 4,
       prepMinutes: 10,
       cookMinutes: 75,
@@ -75,6 +77,8 @@ describe("recipe mapping", () => {
     expect(row.is_sample).toBe(false);
     expect(row.source_url).toBe("https://example.com");
     expect(row.source_name).toBe("Example Kitchen");
+    expect(row.book).toBe("Dessert Person");
+    expect(row.page).toBe("112");
     expect(row.cook_minutes).toBe(75);
     expect(row.oven_temp).toBe("350");
     expect(row.oven_temp_unit).toBe("F");
@@ -85,6 +89,8 @@ describe("recipe mapping", () => {
     expect(back.categories).toEqual(["dinner", "quick"]);
     expect(back.sourceUrl).toBe("https://example.com");
     expect(back.sourceName).toBe("Example Kitchen");
+    expect(back.book).toBe("Dessert Person");
+    expect(back.page).toBe("112");
     expect(back.cookMinutes).toBe(75);
     expect(back.ovenTemp).toBe(350);
     expect(back.ovenTempUnit).toBe("F");
@@ -102,6 +108,8 @@ describe("recipe mapping", () => {
     expect(back.ovenTemp).toBe("");
     expect(back.ovenTempUnit).toBe("F");
     expect(back.sourceName).toBe("");
+    expect(back.book).toBe("");
+    expect(back.page).toBe("");
   });
 });
 
