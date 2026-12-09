@@ -93,6 +93,7 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
         categories,
         tags: (recipe.tags || []).map((t) => String(t).trim()).filter(Boolean),
         sourceUrl: String(recipe.sourceUrl || "").trim(),
+        isFavorite: Boolean(recipe.isFavorite),
         servings: Number(recipe.servings) || 1,
         prepMinutes: Number(recipe.prepMinutes) || 0,
         cookMinutes: Number(recipe.cookMinutes) || 0,

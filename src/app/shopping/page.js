@@ -3,11 +3,25 @@
  * Create Shopping List: pick a date range from the meal plan, combine
  * and scale ingredients, check items off, then get the list off the
  * phone via Save to Phone (Web Share), Text List (sms:), Copy, or
- * Download .txt — plus save a copy inside the app for later.
+ * Download .txt — plus save a copy inside the app for later. Clear
+ * blanks the current list (with confirm) without touching recipes or
+ * the meal plan.
  */
 
 "use client";
 
+import {
+  DialogActionTrigger,
+  DialogBackdrop,
+  DialogBody,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogPositioner,
+  DialogRoot,
+  DialogTitle,
+  Portal,
+} from "@chakra-ui/react";
 import { useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { LoadingScreen } from "@/components/LoadingScreen";
@@ -17,9 +31,11 @@ import { addDays, todayKey, weekKeys } from "@/lib/dates";
 import { entriesInRange } from "@/lib/plan";
 import {
   buildShoppingList,
+  clearCurrentShoppingList,
   groupBySection,
   itemKey,
   mergeShoppingState,
+  shoppingListHasItems,
 } from "@/lib/shopping";
 import {
   copyText,
@@ -42,6 +58,7 @@ export default function ShoppingPage() {
   const [manualName, setManualName] = useState("");
   const [status, setStatus] = useState("");
   const [generated, setGenerated] = useState(false);
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
   const planEntries = useMemo(
     () => entriesInRange(mealEntries, rangeStart, rangeEnd),
@@ -62,6 +79,7 @@ export default function ShoppingPage() {
         checkedKeys: shopping.checkedKeys || [],
         manualItems: shopping.manualItems || [],
         sectionOverrides: shopping.sectionOverrides || {},
+        suppressPlanItems: Boolean(shopping.suppressPlanItems),
       }),
     [baseList, shopping],
   );
@@ -75,10 +93,23 @@ export default function ShoppingPage() {
   if (!ready) return <LoadingScreen />;
 
   async function persistRange() {
-    await updateShopping({ rangeStart, rangeEnd });
+    await updateShopping({
+      rangeStart,
+      rangeEnd,
+      suppressPlanItems: false,
+    });
     setGenerated(true);
     setStatus(`List ready for ${planEntries.length} planned meal${planEntries.length === 1 ? "" : "s"}.`);
   }
+
+  async function confirmClearList() {
+    await updateShopping(clearCurrentShoppingList(shopping));
+    setGenerated(false);
+    setConfirmClearOpen(false);
+    setStatus("Shopping list cleared. Build again when you’re ready.");
+  }
+
+  const hasListItems = shoppingListHasItems(items);
 
   async function toggleChecked(key) {
     const set = new Set(shopping.checkedKeys || []);
@@ -286,12 +317,28 @@ export default function ShoppingPage() {
         </div>
       </div>
 
+      <div className="shopping-list-header">
+        <h2 className="section-title" style={{ fontSize: "1.25rem", margin: 0 }}>
+          Your list
+        </h2>
+        <button
+          type="button"
+          className="btn btn-ghost shopping-clear-btn"
+          disabled={!hasListItems}
+          onClick={() => setConfirmClearOpen(true)}
+        >
+          Clear
+        </button>
+      </div>
+
       {groups.length === 0 ? (
         <div className="card" style={{ padding: 16 }}>
           <p style={{ margin: 0 }}>
-            {generated || planEntries.length === 0
-              ? "No ingredients in this range yet. Plan some meals, then build the list."
-              : "Tap “Build list from plan” to combine ingredients."}
+            {shopping.suppressPlanItems
+              ? "List is blank. Tap “Build list from plan” or add a manual item to start fresh."
+              : generated || planEntries.length === 0
+                ? "No ingredients in this range yet. Plan some meals, then build the list."
+                : "Tap “Build list from plan” to combine ingredients."}
           </p>
         </div>
       ) : (
@@ -337,6 +384,40 @@ export default function ShoppingPage() {
           </section>
         ))
       )}
+
+      <DialogRoot
+        open={confirmClearOpen}
+        onOpenChange={(details) => setConfirmClearOpen(details.open)}
+        placement="center"
+        motionPreset="slide-in-bottom"
+      >
+        <Portal>
+          <DialogBackdrop />
+          <DialogPositioner>
+            <DialogContent className="shopping-clear-dialog" maxW="360px" mx="16px">
+              <DialogHeader>
+                <DialogTitle>Clear shopping list?</DialogTitle>
+              </DialogHeader>
+              <DialogBody>
+                <p style={{ margin: 0 }}>
+                  Clear the whole shopping list? Checked items and manual adds will be removed. Recipes and
+                  the meal plan stay put.
+                </p>
+              </DialogBody>
+              <DialogFooter gap="8px">
+                <DialogActionTrigger asChild>
+                  <button type="button" className="btn btn-ghost btn-block">
+                    Cancel
+                  </button>
+                </DialogActionTrigger>
+                <button type="button" className="btn btn-danger btn-block" onClick={confirmClearList}>
+                  Clear
+                </button>
+              </DialogFooter>
+            </DialogContent>
+          </DialogPositioner>
+        </Portal>
+      </DialogRoot>
 
       {(shopping.savedLists || []).length > 0 ? (
         <section style={{ marginTop: 28 }}>

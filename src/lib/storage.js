@@ -27,6 +27,8 @@ const EMPTY_ROOT = () => ({
     rangeStart: "",
     rangeEnd: "",
     savedLists: [],
+    // When true, plan ingredients stay hidden until "Build list from plan".
+    suppressPlanItems: false,
   },
   meta: {
     seeded: false,
@@ -34,7 +36,7 @@ const EMPTY_ROOT = () => ({
   },
 });
 
-/** Ensure recipes use categories[] + tags[] shape. */
+/** Ensure recipes use categories[] + tags[] + isFavorite shape. */
 function migrateRecipe(recipe) {
   if (!recipe || typeof recipe !== "object") return recipe;
   const categories = normalizeCategories(recipe);
@@ -46,6 +48,8 @@ function migrateRecipe(recipe) {
     categories,
     tags,
     sourceUrl: recipe.sourceUrl || "",
+    // Older exports / samples without the flag stay unfavorited.
+    isFavorite: Boolean(recipe.isFavorite),
   };
 }
 
@@ -56,7 +60,11 @@ function migrateRoot(root) {
     recipes: (base.recipes || []).map(migrateRecipe),
     mealEntries: Array.isArray(base.mealEntries) ? base.mealEntries : [],
     eatenLog: Array.isArray(base.eatenLog) ? base.eatenLog : [],
-    shopping: { ...EMPTY_ROOT().shopping, ...(base.shopping || {}) },
+    shopping: {
+      ...EMPTY_ROOT().shopping,
+      ...(base.shopping || {}),
+      suppressPlanItems: Boolean(base.shopping?.suppressPlanItems),
+    },
     meta: { ...EMPTY_ROOT().meta, ...(base.meta || {}) },
   };
 }
@@ -262,6 +270,7 @@ export function createEmptyRecipe() {
     prepNotes: "",
     ingredients: [{ id: `ing-${Date.now()}`, quantity: "", unit: "", item: "", note: "" }],
     steps: [{ id: `step-${Date.now()}`, text: "" }],
+    isFavorite: false,
     isSample: false,
     createdAt: now,
     updatedAt: now,

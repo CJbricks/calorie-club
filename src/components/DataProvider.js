@@ -9,6 +9,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { pendingAutoLogs } from "@/lib/eaten";
+import { withFavoriteToggled } from "@/lib/favorites";
 import {
   exportData,
   importData,
@@ -38,6 +39,7 @@ export function DataProvider({ children }) {
           rangeStart: "",
           rangeEnd: "",
           savedLists: [],
+          suppressPlanItems: false,
         },
         meta: {},
       };
@@ -101,6 +103,21 @@ export function DataProvider({ children }) {
         d.recipes = d.recipes.filter((r) => r.id !== id);
         d.mealEntries = d.mealEntries.filter((e) => e.recipeId !== id);
         d.eatenLog = (d.eatenLog || []).filter((e) => e.recipeId !== id);
+        return d;
+      });
+    },
+    [persist],
+  );
+
+  const toggleRecipeFavorite = useCallback(
+    async (id) => {
+      await persist((d) => {
+        const idx = d.recipes.findIndex((r) => r.id === id);
+        if (idx < 0) return d;
+        d.recipes[idx] = {
+          ...withFavoriteToggled(d.recipes[idx]),
+          updatedAt: new Date().toISOString(),
+        };
         return d;
       });
     },
@@ -191,10 +208,12 @@ export function DataProvider({ children }) {
         rangeStart: "",
         rangeEnd: "",
         savedLists: [],
+        suppressPlanItems: false,
       },
       refresh,
       upsertRecipe,
       deleteRecipe,
+      toggleRecipeFavorite,
       upsertMealEntry,
       removeMealEntry,
       updateShopping,
@@ -220,6 +239,7 @@ export function DataProvider({ children }) {
       refresh,
       upsertRecipe,
       deleteRecipe,
+      toggleRecipeFavorite,
       upsertMealEntry,
       removeMealEntry,
       updateShopping,

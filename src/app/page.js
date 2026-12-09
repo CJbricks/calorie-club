@@ -1,8 +1,9 @@
 /**
  * page.js
  * Home route = Recipe Book. Big category chips (Breakfast, Dinner,
- * Desserts, Quick Meal Ideas), search, Family Favorites sort, and the
- * "What do we eat tonight?" card. Sticky "Add recipe" stays in thumb reach.
+ * Desserts, Quick Meal Ideas), search, A–Z / Family Favorites (starred)
+ * toggle, and the "What do we eat tonight?" card. Sticky "Add recipe"
+ * stays in thumb reach.
  */
 
 "use client";
@@ -10,18 +11,21 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { FavoriteStar } from "@/components/FavoriteStar";
 import { HomeHero } from "@/components/HomeHero";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { TonightCard, TonightSheet } from "@/components/TonightPicker";
 import { useAppData } from "@/components/DataProvider";
 import { RECIPE_CATEGORIES } from "@/lib/constants";
-import { madeSummary, normalizeCategories, sortByFamilyFavorites, timesEaten } from "@/lib/eaten";
+import { isFavorite } from "@/lib/favorites";
+import { madeSummary, normalizeCategories, timesEaten } from "@/lib/eaten";
 
 export default function RecipeBookPage() {
-  const { ready, recipes, eatenLog } = useAppData();
+  const { ready, recipes, eatenLog, toggleRecipeFavorite } = useAppData();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
-  const [sort, setSort] = useState("name"); // name | favorites
+  // "favorites" = starred Family Favorites only (star toggle on each recipe).
+  const [view, setView] = useState("name"); // name | favorites
   const [tonightOpen, setTonightOpen] = useState(false);
 
   const filtered = useMemo(() => {
@@ -29,15 +33,15 @@ export default function RecipeBookPage() {
     let list = recipes.filter((r) => {
       const cats = normalizeCategories(r);
       if (category !== "all" && !cats.includes(category)) return false;
+      if (view === "favorites" && !isFavorite(r)) return false;
       if (!q) return true;
       const tags = (r.tags || []).join(" ");
       const hay = `${r.title} ${cats.join(" ")} ${tags} ${r.prepNotes || ""}`.toLowerCase();
       return hay.includes(q);
     });
-    if (sort === "favorites") list = sortByFamilyFavorites(list, eatenLog);
-    else list = list.slice().sort((a, b) => String(a.title).localeCompare(String(b.title)));
+    list = list.slice().sort((a, b) => String(a.title).localeCompare(String(b.title)));
     return list;
-  }, [recipes, query, category, sort, eatenLog]);
+  }, [recipes, query, category, view]);
 
   if (!ready) return <LoadingScreen />;
 
@@ -91,18 +95,19 @@ export default function RecipeBookPage() {
         />
       </div>
 
-      <div className="chip-row" style={{ marginBottom: 16 }}>
+      <div className="chip-row" style={{ marginBottom: 16 }} role="group" aria-label="Recipe list view">
         <button
           type="button"
-          className={`chip ${sort === "name" ? "active" : ""}`}
-          onClick={() => setSort("name")}
+          className={`chip ${view === "name" ? "active" : ""}`}
+          onClick={() => setView("name")}
         >
           A–Z
         </button>
         <button
           type="button"
-          className={`chip ${sort === "favorites" ? "active" : ""}`}
-          onClick={() => setSort("favorites")}
+          className={`chip ${view === "favorites" ? "active" : ""}`}
+          onClick={() => setView("favorites")}
+          aria-pressed={view === "favorites"}
         >
           Family Favorites
         </button>
@@ -110,61 +115,67 @@ export default function RecipeBookPage() {
 
       {filtered.length === 0 ? (
         <div className="card" style={{ padding: 20 }}>
-          <p style={{ margin: 0 }}>No recipes match. Try another search or add one.</p>
+          <p style={{ margin: 0 }}>
+            {view === "favorites"
+              ? "No Family Favorites yet. Tap the star on a recipe to add one."
+              : "No recipes match. Try another search or add one."}
+          </p>
         </div>
       ) : (
         <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 12 }}>
           {filtered.map((recipe) => {
             const cats = normalizeCategories(recipe);
             const summary = madeSummary(eatenLog, recipe.id);
+            const favorited = isFavorite(recipe);
+            const href = `/recipes/${recipe.id}`;
             return (
               <li key={recipe.id}>
-                <Link
-                  href={`/recipes/${recipe.id}`}
-                  className="card"
-                  style={{ display: "block", padding: 0, color: "inherit" }}
-                >
+                <div className="card recipe-card">
                   {recipe.photoDataUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={recipe.photoDataUrl}
-                      alt=""
-                      className="recipe-photo"
-                      style={{ borderRadius: "12px 12px 0 0" }}
-                    />
+                    <Link href={href} className="recipe-card-link">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={recipe.photoDataUrl}
+                        alt=""
+                        className="recipe-photo"
+                        style={{ borderRadius: "12px 12px 0 0" }}
+                      />
+                    </Link>
                   ) : null}
-                  <div style={{ padding: 14 }}>
-                    <div
-                      style={{
-                        fontFamily: "var(--font-libre-bodoni), Georgia, serif",
-                        fontSize: "1.25rem",
-                        color: "var(--accent)",
-                      }}
-                    >
-                      {recipe.title}
+                  <div className="recipe-card-body">
+                    <div className="recipe-card-title-row">
+                      <Link href={href} className="recipe-card-title">
+                        {recipe.title}
+                      </Link>
+                      <FavoriteStar
+                        favorited={favorited}
+                        onToggle={() => toggleRecipeFavorite(recipe.id)}
+                      />
                     </div>
-                    <div className="muted" style={{ marginTop: 4 }}>
-                      {cats
-                        .map((id) => RECIPE_CATEGORIES.find((c) => c.id === id)?.label || id)
-                        .join(" · ")}
-                      {recipe.servings ? ` · ${recipe.servings} servings` : ""}
-                      {timesEaten(eatenLog, recipe.id)
-                        ? ` · ×${timesEaten(eatenLog, recipe.id)}`
-                        : ""}
-                      {recipe.isSample ? " · sample" : ""}
-                    </div>
-                    {summary ? (
-                      <div className="muted" style={{ marginTop: 4, fontSize: "0.85rem" }}>
-                        {summary}
+                    <Link href={href} className="recipe-card-link recipe-card-meta">
+                      <div className="muted" style={{ marginTop: 4 }}>
+                        {cats
+                          .map((id) => RECIPE_CATEGORIES.find((c) => c.id === id)?.label || id)
+                          .join(" · ")}
+                        {recipe.servings ? ` · ${recipe.servings} servings` : ""}
+                        {timesEaten(eatenLog, recipe.id)
+                          ? ` · ×${timesEaten(eatenLog, recipe.id)}`
+                          : ""}
+                        {recipe.isSample ? " · sample" : ""}
                       </div>
-                    ) : null}
-                    {(recipe.tags || []).length > 0 ? (
-                      <div className="muted" style={{ marginTop: 4, fontSize: "0.8rem" }}>
-                        {(recipe.tags || []).map((t) => `#${t}`).join(" ")}
-                      </div>
-                    ) : null}
+                      {summary ? (
+                        <div className="muted" style={{ marginTop: 4, fontSize: "0.85rem" }}>
+                          {summary}
+                        </div>
+                      ) : null}
+                      {(recipe.tags || []).length > 0 ? (
+                        <div className="muted" style={{ marginTop: 4, fontSize: "0.8rem" }}>
+                          {(recipe.tags || []).map((t) => `#${t}`).join(" ")}
+                        </div>
+                      ) : null}
+                    </Link>
                   </div>
-                </Link>
+                </div>
               </li>
             );
           })}
