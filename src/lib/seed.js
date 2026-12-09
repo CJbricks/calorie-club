@@ -1,9 +1,29 @@
 /**
  * seed.js
  * A few friendly sample recipes so the app is not empty on first open.
- * They are marked isSample so the Settings screen can remove them easily.
+ * They are marked isSample so Reset / Settings can remove them easily.
  * Categories use the four Recipe Book buckets (multi-select).
  */
+
+/** Stable ids for starter recipes — also used to backfill isSample / is_sample. */
+export const SAMPLE_RECIPE_IDS = [
+  "sample-sheet-pan-chicken",
+  "sample-overnight-oats",
+  "sample-taco-salad",
+  "sample-skillet-brownies",
+];
+
+const SAMPLE_RECIPE_ID_SET = new Set(SAMPLE_RECIPE_IDS);
+
+/**
+ * True for starter/sample recipes only — never for user-created or imported ones.
+ * Prefers the isSample flag; falls back to known seed ids for older local/cloud rows.
+ */
+export function isSampleRecipe(recipe) {
+  if (!recipe || typeof recipe !== "object") return false;
+  if (recipe.isSample === true) return true;
+  return SAMPLE_RECIPE_ID_SET.has(String(recipe.id || ""));
+}
 
 export function createSampleRecipes() {
   const now = new Date().toISOString();

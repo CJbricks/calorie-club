@@ -64,6 +64,19 @@ alter table public.recipes
 alter table public.recipes
   add column if not exists oven_temp_unit text not null default 'F';
 
+alter table public.recipes
+  add column if not exists is_sample boolean not null default false;
+
+-- Mark known starter recipe ids so Reset never deletes user recipes by mistake.
+update public.recipes
+set is_sample = true
+where id in (
+  'sample-sheet-pan-chicken',
+  'sample-overnight-oats',
+  'sample-taco-salad',
+  'sample-skillet-brownies'
+);
+
 do $$
 begin
   if not exists (
