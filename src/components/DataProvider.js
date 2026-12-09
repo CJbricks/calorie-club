@@ -1,12 +1,14 @@
 /**
  * DataProvider.js
- * Loads recipes, meal plan, and shopping state from local storage and
- * exposes simple save helpers so every screen shares one source of truth.
+ * Loads recipes, meal plan, eaten log, and shopping state from local
+ * storage and exposes save helpers so every screen shares one source of
+ * truth. Also auto-logs past meal-plan days into the eaten log once.
  */
 
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { pendingAutoLogs } from "@/lib/eaten";
 import {
   exportData,
   importData,
@@ -14,6 +16,7 @@ import {
   removeSampleData,
   saveAppData,
 } from "@/lib/storage";
+import { todayKey } from "@/lib/dates";
 
 const DataContext = createContext(null);
 
@@ -22,18 +25,42 @@ export function DataProvider({ children }) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
 
-  const refresh = useCallback(async () => {
-    const next = await loadAppData();
-    setData(next);
-    setReady(true);
-    return next;
+  const persist = useCallback(async (updater) => {
+    setData((current) => {
+      const base = current || {
+        recipes: [],
+        mealEntries: [],
+        eatenLog: [],
+        shopping: {
+          checkedKeys: [],
+          manualItems: [],
+          sectionOverrides: {},
+          rangeStart: "",
+          rangeEnd: "",
+          savedLists: [],
+        },
+        meta: {},
+      };
+      const draft = typeof updater === "function" ? updater(structuredClone(base)) : updater;
+      saveAppData(draft).catch(() => {});
+      return draft;
+    });
   }, []);
 
   useEffect(() => {
     let cancelled = false;
-    // Load from IndexedDB once on mount (external system sync).
     loadAppData()
-      .then((next) => {
+      .then(async (next) => {
+        if (cancelled) return;
+        // Auto-log past planned meals once (she can undo on the recipe).
+        const pending = pendingAutoLogs(next.mealEntries, next.eatenLog, todayKey());
+        if (pending.length) {
+          next = {
+            ...next,
+            eatenLog: [...(next.eatenLog || []), ...pending],
+          };
+          await saveAppData(next);
+        }
         if (cancelled) return;
         setData(next);
         setReady(true);
@@ -48,26 +75,11 @@ export function DataProvider({ children }) {
     };
   }, []);
 
-  const persist = useCallback(async (updater) => {
-    setData((current) => {
-      const base = current || {
-        recipes: [],
-        mealEntries: [],
-        shopping: {
-          checkedKeys: [],
-          manualItems: [],
-          sectionOverrides: {},
-          rangeStart: "",
-          rangeEnd: "",
-          savedLists: [],
-        },
-        meta: {},
-      };
-      const draft = typeof updater === "function" ? updater(structuredClone(base)) : updater;
-      // Fire-and-forget persist; UI already has the draft.
-      saveAppData(draft).catch(() => {});
-      return draft;
-    });
+  const refresh = useCallback(async () => {
+    const next = await loadAppData();
+    setData(next);
+    setReady(true);
+    return next;
   }, []);
 
   const upsertRecipe = useCallback(
@@ -88,16 +100,7 @@ export function DataProvider({ children }) {
       await persist((d) => {
         d.recipes = d.recipes.filter((r) => r.id !== id);
         d.mealEntries = d.mealEntries.filter((e) => e.recipeId !== id);
-        return d;
-      });
-    },
-    [persist],
-  );
-
-  const setMealEntries = useCallback(
-    async (entries) => {
-      await persist((d) => {
-        d.mealEntries = entries;
+        d.eatenLog = (d.eatenLog || []).filter((e) => e.recipeId !== id);
         return d;
       });
     },
@@ -136,6 +139,43 @@ export function DataProvider({ children }) {
     [persist],
   );
 
+  const addEatenLog = useCallback(
+    async (entry) => {
+      await persist((d) => {
+        d.eatenLog = [...(d.eatenLog || []), entry];
+        return d;
+      });
+    },
+    [persist],
+  );
+
+  const removeEatenLogMatch = useCallback(
+    async ({ recipeId, date, mealSlot }) => {
+      await persist((d) => {
+        d.eatenLog = (d.eatenLog || []).filter(
+          (e) =>
+            !(
+              e.recipeId === recipeId &&
+              e.date === date &&
+              (e.mealSlot || "") === (mealSlot || "")
+            ),
+        );
+        return d;
+      });
+    },
+    [persist],
+  );
+
+  const setEatenLog = useCallback(
+    async (eatenLog) => {
+      await persist((d) => {
+        d.eatenLog = eatenLog;
+        return d;
+      });
+    },
+    [persist],
+  );
+
   const value = useMemo(
     () => ({
       ready,
@@ -143,6 +183,7 @@ export function DataProvider({ children }) {
       data,
       recipes: data?.recipes || [],
       mealEntries: data?.mealEntries || [],
+      eatenLog: data?.eatenLog || [],
       shopping: data?.shopping || {
         checkedKeys: [],
         manualItems: [],
@@ -154,10 +195,12 @@ export function DataProvider({ children }) {
       refresh,
       upsertRecipe,
       deleteRecipe,
-      setMealEntries,
       upsertMealEntry,
       removeMealEntry,
       updateShopping,
+      addEatenLog,
+      removeEatenLogMatch,
+      setEatenLog,
       exportData,
       importData: async (payload) => {
         const next = await importData(payload);
@@ -177,10 +220,12 @@ export function DataProvider({ children }) {
       refresh,
       upsertRecipe,
       deleteRecipe,
-      setMealEntries,
       upsertMealEntry,
       removeMealEntry,
       updateShopping,
+      addEatenLog,
+      removeEatenLogMatch,
+      setEatenLog,
     ],
   );
 

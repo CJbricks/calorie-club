@@ -71,7 +71,7 @@ export function AppShell({ children, title }) {
         }}
       >
         <p className="muted" style={{ margin: 0, fontSize: "0.72rem", letterSpacing: "0.02em" }}>
-          Photo by{" "}
+          Photos by{" "}
           <a
             href="https://unsplash.com/@soroushkarimi"
             target="_blank"
@@ -79,6 +79,15 @@ export function AppShell({ children, title }) {
             style={{ color: "inherit", textDecoration: "underline" }}
           >
             Soroush Karimi
+          </a>
+          {" & "}
+          <a
+            href="https://unsplash.com/@beccatapert"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "inherit", textDecoration: "underline" }}
+          >
+            Becca Tapert
           </a>{" "}
           on Unsplash
           {" · "}

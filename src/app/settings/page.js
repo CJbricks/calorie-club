@@ -101,6 +101,15 @@ export default function SettingsPage() {
             style={{ color: "var(--accent)", textDecoration: "underline" }}
           >
             Soroush Karimi
+          </a>
+          ; share image by{" "}
+          <a
+            href="https://unsplash.com/@beccatapert"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "var(--accent)", textDecoration: "underline" }}
+          >
+            Becca Tapert
           </a>{" "}
           on Unsplash.
         </p>

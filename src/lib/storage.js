@@ -7,6 +7,7 @@
  */
 
 import { DATA_VERSION } from "@/lib/constants";
+import { normalizeCategories } from "@/lib/eaten";
 import { createSampleMealEntries, createSampleRecipes } from "@/lib/seed";
 
 const DB_NAME = "calorie-club";
@@ -18,6 +19,7 @@ const EMPTY_ROOT = () => ({
   version: DATA_VERSION,
   recipes: [],
   mealEntries: [],
+  eatenLog: [],
   shopping: {
     checkedKeys: [],
     manualItems: [],
@@ -31,6 +33,33 @@ const EMPTY_ROOT = () => ({
     createdAt: new Date().toISOString(),
   },
 });
+
+/** Ensure recipes use categories[] + tags[] shape. */
+function migrateRecipe(recipe) {
+  if (!recipe || typeof recipe !== "object") return recipe;
+  const categories = normalizeCategories(recipe);
+  const tags = Array.isArray(recipe.tags)
+    ? recipe.tags.map((t) => String(t).trim()).filter(Boolean)
+    : [];
+  return {
+    ...recipe,
+    categories,
+    tags,
+    sourceUrl: recipe.sourceUrl || "",
+  };
+}
+
+function migrateRoot(root) {
+  const base = { ...EMPTY_ROOT(), ...root };
+  return {
+    ...base,
+    recipes: (base.recipes || []).map(migrateRecipe),
+    mealEntries: Array.isArray(base.mealEntries) ? base.mealEntries : [],
+    eatenLog: Array.isArray(base.eatenLog) ? base.eatenLog : [],
+    shopping: { ...EMPTY_ROOT().shopping, ...(base.shopping || {}) },
+    meta: { ...EMPTY_ROOT().meta, ...(base.meta || {}) },
+  };
+}
 
 let memoryRoot = null;
 let dbPromise = null;
@@ -99,28 +128,21 @@ export async function loadAppData() {
     const recipes = createSampleRecipes();
     root.recipes = recipes;
     root.mealEntries = createSampleMealEntries(recipes);
+    root.eatenLog = [];
     root.meta.seeded = true;
     await saveAppData(root);
-    return structuredClone(root);
+    return structuredClone(migrateRoot(root));
   }
 
-  return structuredClone({
-    ...EMPTY_ROOT(),
-    ...root,
-    shopping: { ...EMPTY_ROOT().shopping, ...(root.shopping || {}) },
-    meta: { ...EMPTY_ROOT().meta, ...(root.meta || {}) },
-  });
+  return structuredClone(migrateRoot(root));
 }
 
 /** Persist the whole app document. */
 export async function saveAppData(root) {
-  const next = {
-    ...EMPTY_ROOT(),
+  const next = migrateRoot({
     ...root,
     version: DATA_VERSION,
-    shopping: { ...EMPTY_ROOT().shopping, ...(root.shopping || {}) },
-    meta: { ...EMPTY_ROOT().meta, ...(root.meta || {}) },
-  };
+  });
   memoryRoot = next;
   if (canUseIndexedDb()) {
     await idbSet(ROOT_KEY, next);
@@ -155,6 +177,7 @@ export async function importData(payload) {
     version: DATA_VERSION,
     recipes,
     mealEntries,
+    eatenLog: Array.isArray(payload.eatenLog) ? payload.eatenLog : [],
     shopping: {
       ...EMPTY_ROOT().shopping,
       ...(payload.shopping || {}),
@@ -227,7 +250,9 @@ export function createEmptyRecipe() {
   return {
     id: `recipe-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
     title: "",
-    category: "dinner",
+    categories: ["dinner"],
+    tags: [],
+    sourceUrl: "",
     servings: 4,
     prepMinutes: 0,
     cookMinutes: 0,

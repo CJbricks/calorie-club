@@ -8,18 +8,35 @@
 
 import { useState } from "react";
 import { COMMON_UNITS, RECIPE_CATEGORIES } from "@/lib/constants";
+import { normalizeCategories } from "@/lib/eaten";
 
 function newId(prefix) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
 export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }) {
-  const [recipe, setRecipe] = useState(initial);
+  const [recipe, setRecipe] = useState({
+    ...initial,
+    categories: normalizeCategories(initial),
+    tags: Array.isArray(initial.tags) ? initial.tags : [],
+    sourceUrl: initial.sourceUrl || "",
+  });
+  const [tagDraft, setTagDraft] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   function update(field, value) {
     setRecipe((r) => ({ ...r, [field]: value }));
+  }
+
+  function toggleCategory(id) {
+    setRecipe((r) => {
+      const current = normalizeCategories(r);
+      const next = current.includes(id)
+        ? current.filter((c) => c !== id)
+        : [...current, id];
+      return { ...r, categories: next.length ? next : current };
+    });
   }
 
   function updateIngredient(index, field, value) {
@@ -64,9 +81,18 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
     }
     setSaving(true);
     try {
+      const categories = normalizeCategories(recipe);
+      if (categories.length === 0) {
+        setError("Pick at least one category.");
+        setSaving(false);
+        return;
+      }
       const cleaned = {
         ...recipe,
         title: recipe.title.trim(),
+        categories,
+        tags: (recipe.tags || []).map((t) => String(t).trim()).filter(Boolean),
+        sourceUrl: String(recipe.sourceUrl || "").trim(),
         servings: Number(recipe.servings) || 1,
         prepMinutes: Number(recipe.prepMinutes) || 0,
         cookMinutes: Number(recipe.cookMinutes) || 0,
@@ -88,6 +114,7 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
           .map((s) => ({ ...s, text: String(s.text || "").trim() }))
           .filter((s) => s.text),
       };
+      delete cleaned.category;
       await onSubmit(cleaned);
     } catch (err) {
       setError(err?.message || "Could not save recipe.");
@@ -109,18 +136,88 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
       </div>
 
       <div className="field">
-        <label htmlFor="category">Category</label>
-        <select
-          id="category"
-          value={recipe.category || "dinner"}
-          onChange={(e) => update("category", e.target.value)}
-        >
-          {RECIPE_CATEGORIES.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.label}
-            </option>
-          ))}
-        </select>
+        <label>Categories</label>
+        <div className="chip-row" role="group" aria-label="Categories">
+          {RECIPE_CATEGORIES.map((c) => {
+            const active = normalizeCategories(recipe).includes(c.id);
+            return (
+              <button
+                key={c.id}
+                type="button"
+                className={`chip ${active ? "active" : ""}`}
+                style={{ minHeight: 48 }}
+                onClick={() => toggleCategory(c.id)}
+              >
+                {c.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="field">
+        <label htmlFor="tags">Tags (optional)</label>
+        <div style={{ display: "flex", gap: 8 }}>
+          <input
+            id="tags"
+            value={tagDraft}
+            onChange={(e) => setTagDraft(e.target.value)}
+            placeholder="e.g. weeknight"
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                const t = tagDraft.trim().replace(/^#/, "");
+                if (!t) return;
+                update("tags", [...new Set([...(recipe.tags || []), t])]);
+                setTagDraft("");
+              }
+            }}
+          />
+          <button
+            type="button"
+            className="btn"
+            style={{ flexShrink: 0 }}
+            onClick={() => {
+              const t = tagDraft.trim().replace(/^#/, "");
+              if (!t) return;
+              update("tags", [...new Set([...(recipe.tags || []), t])]);
+              setTagDraft("");
+            }}
+          >
+            Add
+          </button>
+        </div>
+        {(recipe.tags || []).length > 0 ? (
+          <div className="chip-row" style={{ marginTop: 8 }}>
+            {(recipe.tags || []).map((t) => (
+              <button
+                key={t}
+                type="button"
+                className="chip active"
+                onClick={() =>
+                  update(
+                    "tags",
+                    (recipe.tags || []).filter((x) => x !== t),
+                  )
+                }
+              >
+                #{t} ×
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      <div className="field">
+        <label htmlFor="sourceUrl">Recipe link (optional)</label>
+        <input
+          id="sourceUrl"
+          type="url"
+          inputMode="url"
+          value={recipe.sourceUrl || ""}
+          onChange={(e) => update("sourceUrl", e.target.value)}
+          placeholder="https://"
+        />
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>

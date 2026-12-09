@@ -1,7 +1,7 @@
 {
   "name": "Calorie Club",
   "short_name": "Calorie Club",
-  "description": "Recipes, meal plans, and shopping lists for the kitchen.",
+  "description": "A meal planner for busy families.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FAF3DE",

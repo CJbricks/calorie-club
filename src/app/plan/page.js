@@ -13,6 +13,7 @@ import { useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { BottomSheet } from "@/components/BottomSheet";
 import { LoadingScreen } from "@/components/LoadingScreen";
+import { TonightCard, TonightSheet } from "@/components/TonightPicker";
 import { useAppData } from "@/components/DataProvider";
 import { MEAL_SLOTS } from "@/lib/constants";
 import {
@@ -36,6 +37,7 @@ export default function MealPlanPage() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [slot, setSlot] = useState("dinner");
   const [recipeId, setRecipeId] = useState("");
+  const [tonightOpen, setTonightOpen] = useState(false);
 
   const week = useMemo(() => weekKeys(anchor), [anchor]);
   const monthDate = fromDateKey(anchor);
@@ -93,6 +95,8 @@ export default function MealPlanPage() {
 
   return (
     <AppShell>
+      <TonightCard onOpen={() => setTonightOpen(true)} />
+
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
         <div>
           <h1 className="section-title">Meal Plan</h1>
@@ -268,6 +272,8 @@ export default function MealPlanPage() {
       <p className="muted" style={{ textAlign: "center", marginTop: 0 }}>
         Uses this week ({friendlyDate(week[0])} – {friendlyDate(week[6])}).
       </p>
+
+      <TonightSheet open={tonightOpen} onClose={() => setTonightOpen(false)} />
 
       <BottomSheet
         open={sheetOpen}

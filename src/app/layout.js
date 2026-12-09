@@ -1,7 +1,8 @@
 /**
  * layout.js
- * Root server shell: fonts, metadata, PWA-friendly viewport, and the
- * Chakra + data providers. Safe-area and phone width are handled in CSS.
+ * Root server shell: fonts, metadata (including Open Graph / Twitter
+ * share cards), PWA-friendly viewport, and the Chakra + data providers.
+ * Safe-area and phone width are handled in CSS.
  */
 
 import { Libre_Bodoni, Libre_Franklin } from "next/font/google";
@@ -22,9 +23,20 @@ const libreFranklin = Libre_Franklin({
   display: "swap",
 });
 
+function resolveMetadataBase() {
+  const production = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (production) return new URL(`https://${production}`);
+  const preview = process.env.VERCEL_URL;
+  if (preview) return new URL(`https://${preview}`);
+  return new URL("http://localhost:3000");
+}
+
+const siteDescription = "A meal planner for busy families.";
+
 export const metadata = {
+  metadataBase: resolveMetadataBase(),
   title: "Calorie Club",
-  description: "Recipes, meal plans, and shopping lists for the kitchen.",
+  description: siteDescription,
   applicationName: "Calorie Club",
   appleWebApp: {
     capable: true,
@@ -38,6 +50,17 @@ export const metadata = {
   icons: {
     icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
     apple: [{ url: "/apple-touch-icon.png", sizes: "192x192", type: "image/png" }],
+  },
+  openGraph: {
+    title: "Calorie Club",
+    description: siteDescription,
+    siteName: "Calorie Club",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Calorie Club",
+    description: siteDescription,
   },
 };
 

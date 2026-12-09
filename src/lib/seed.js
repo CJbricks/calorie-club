@@ -2,6 +2,7 @@
  * seed.js
  * A few friendly sample recipes so the app is not empty on first open.
  * They are marked isSample so the Settings screen can remove them easily.
+ * Categories use the four Recipe Book buckets (multi-select).
  */
 
 export function createSampleRecipes() {
@@ -10,7 +11,9 @@ export function createSampleRecipes() {
     {
       id: "sample-sheet-pan-chicken",
       title: "Sheet-Pan Lemon Chicken",
-      category: "dinner",
+      categories: ["dinner"],
+      tags: ["sheet-pan", "lemon"],
+      sourceUrl: "",
       servings: 4,
       prepMinutes: 15,
       cookMinutes: 35,
@@ -42,7 +45,9 @@ export function createSampleRecipes() {
     {
       id: "sample-overnight-oats",
       title: "Berry Overnight Oats",
-      category: "breakfast",
+      categories: ["breakfast", "quick"],
+      tags: ["make-ahead"],
+      sourceUrl: "",
       servings: 2,
       prepMinutes: 10,
       cookMinutes: 0,
@@ -69,7 +74,9 @@ export function createSampleRecipes() {
     {
       id: "sample-taco-salad",
       title: "Weeknight Taco Salad",
-      category: "dinner",
+      categories: ["dinner", "quick"],
+      tags: ["mexican", "weeknight"],
+      sourceUrl: "",
       servings: 4,
       prepMinutes: 20,
       cookMinutes: 12,
@@ -97,26 +104,30 @@ export function createSampleRecipes() {
       updatedAt: now,
     },
     {
-      id: "sample-garlic-green-beans",
-      title: "Garlicky Green Beans",
-      category: "side",
-      servings: 4,
-      prepMinutes: 8,
-      cookMinutes: 10,
-      caloriesPerServing: 90,
+      id: "sample-skillet-brownies",
+      title: "Skillet Brownies",
+      categories: ["desserts"],
+      tags: ["chocolate", "shareable"],
+      sourceUrl: "",
+      servings: 6,
+      prepMinutes: 10,
+      cookMinutes: 25,
+      caloriesPerServing: 290,
       photoDataUrl: "",
-      prepNotes: "Trim beans up to two days ahead and keep in a sealed bag in the fridge.",
+      prepNotes: "Measure dry ingredients into a jar ahead; dump into the skillet when ready.",
       ingredients: [
-        { id: "i1", quantity: 1, unit: "lb", item: "green beans", note: "trimmed" },
-        { id: "i2", quantity: 3, unit: "cloves", item: "garlic", note: "thinly sliced" },
-        { id: "i3", quantity: 1, unit: "tbsp", item: "butter", note: "" },
-        { id: "i4", quantity: 1, unit: "tbsp", item: "olive oil", note: "" },
-        { id: "i5", quantity: 0.5, unit: "tsp", item: "salt", note: "" },
+        { id: "i1", quantity: 0.5, unit: "cup", item: "butter", note: "" },
+        { id: "i2", quantity: 1, unit: "cup", item: "sugar", note: "" },
+        { id: "i3", quantity: 2, unit: "", item: "eggs", note: "" },
+        { id: "i4", quantity: 0.5, unit: "cup", item: "cocoa powder", note: "" },
+        { id: "i5", quantity: 0.5, unit: "cup", item: "flour", note: "" },
+        { id: "i6", quantity: 1, unit: "tsp", item: "vanilla", note: "" },
+        { id: "i7", quantity: 0.25, unit: "tsp", item: "salt", note: "" },
       ],
       steps: [
-        { id: "s1", text: "Boil or steam green beans until bright and tender-crisp, about 4 minutes." },
-        { id: "s2", text: "Drain well. Warm butter and oil in a skillet; cook garlic 30 seconds." },
-        { id: "s3", text: "Toss beans with garlic, salt, and a squeeze of lemon if you like." },
+        { id: "s1", text: "Heat oven to 350°F. Melt butter in a 10-inch oven-safe skillet." },
+        { id: "s2", text: "Stir in sugar, cocoa, salt, vanilla, then eggs and flour." },
+        { id: "s3", text: "Bake 20–25 minutes until just set. Scoop warm with ice cream." },
       ],
       isSample: true,
       createdAt: now,
@@ -127,9 +138,8 @@ export function createSampleRecipes() {
 
 /** Sample meal-plan entries for the current week so Plan/Dinners look alive. */
 export function createSampleMealEntries(recipes, anchorDate = new Date()) {
-  const dinners = recipes.filter((r) => r.category === "dinner");
-  const breakfast = recipes.find((r) => r.category === "breakfast");
-  const side = recipes.find((r) => r.category === "side");
+  const dinners = recipes.filter((r) => (r.categories || []).includes("dinner"));
+  const breakfast = recipes.find((r) => (r.categories || []).includes("breakfast"));
   if (dinners.length === 0) return [];
 
   const d = anchorDate instanceof Date ? anchorDate : new Date(anchorDate);
@@ -179,17 +189,6 @@ export function createSampleMealEntries(recipes, anchorDate = new Date()) {
       recipeId: breakfast.id,
       servings: breakfast.servings,
     });
-  }
-  if (side) {
-    entries.push({
-      id: "sample-meal-mon-side",
-      date: key(0),
-      mealSlot: "dinner",
-      recipeId: side.id,
-      servings: side.servings,
-    });
-    // Actually putting side as dinner slot is odd - better as a second dinner
-    // entry is OK for "side with the chicken". Keep it.
   }
   return entries;
 }
