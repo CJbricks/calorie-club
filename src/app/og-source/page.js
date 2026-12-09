@@ -35,7 +35,8 @@ export default function OgSourcePage() {
           height: 630,
           overflow: "hidden",
           flexShrink: 0,
-          background: "#f4b6c8",
+          // Site burnt orange (--accent / theme accent)
+          background: "#EB4622",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -54,14 +55,14 @@ export default function OgSourcePage() {
           }}
         />
 
-        {/* Soft dark scrim so cream title reads over pink + green */}
+        {/* Soft dark scrim so cream title reads over orange + green */}
         <div
           aria-hidden
           style={{
             position: "absolute",
             inset: 0,
             background:
-              "radial-gradient(ellipse 70% 55% at 50% 50%, rgba(46,44,44,0.42) 0%, rgba(46,44,44,0.18) 55%, rgba(46,44,44,0.08) 100%)",
+              "radial-gradient(ellipse 70% 55% at 50% 50%, rgba(46,44,44,0.40) 0%, rgba(46,44,44,0.16) 55%, rgba(46,44,44,0.06) 100%)",
           }}
         />
 
