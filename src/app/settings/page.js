@@ -1,7 +1,7 @@
 /**
  * settings/page.js
- * Backup tools plus Family sharing: magic-link sign-in, household
- * members, and a textable invite link/code. JSON export/import stays.
+ * Backup tools and about/credits. Family sharing lives on /account
+ * (header person icon); Settings keeps a quiet link there.
  */
 
 "use client";
@@ -13,50 +13,14 @@ import { LoadingScreen } from "@/components/LoadingScreen";
 import { useAuth } from "@/components/AuthProvider";
 import { PageHero } from "@/components/PageHero";
 import { useAppData } from "@/components/DataProvider";
-import {
-  buildInviteUrl,
-  formatInviteShareText,
-  normalizeInviteCode,
-} from "@/lib/household";
-import { rotateInviteCode } from "@/lib/householdApi";
-import { buildSmsUrl, copyText, shareText } from "@/lib/share";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export default function SettingsPage() {
-  const {
-    ready,
-    recipes,
-    exportData,
-    importData,
-    removeSampleData,
-    uploadOffer,
-    acceptLocalUpload,
-    dismissLocalUpload,
-    syncError,
-    syncing,
-  } = useAppData();
-  const {
-    configured,
-    ready: authReady,
-    isSignedIn,
-    user,
-    household,
-    members,
-    membership,
-    signOut,
-    refreshHousehold,
-    joinWithInviteCode,
-  } = useAuth();
+  const { ready, recipes, exportData, importData, removeSampleData, syncError, syncing } =
+    useAppData();
+  const { configured, ready: authReady, isSignedIn } = useAuth();
   const fileRef = useRef(null);
   const [status, setStatus] = useState("");
-  const [inviteCodeInput, setInviteCodeInput] = useState("");
-  const [busyFamily, setBusyFamily] = useState(false);
   const sampleCount = recipes.filter((r) => r.isSample).length;
-  const inviteCode = household?.inviteCode || "";
-  const inviteUrl =
-    inviteCode && typeof window !== "undefined"
-      ? buildInviteUrl(inviteCode, window.location.origin)
-      : "";
 
   if (!ready || !authReady) return <LoadingScreen />;
 
@@ -86,66 +50,6 @@ export default function SettingsPage() {
     }
   }
 
-  async function shareInvite() {
-    if (!inviteCode || !inviteUrl) return;
-    const text = formatInviteShareText({
-      householdName: household?.name,
-      inviteUrl,
-      inviteCode,
-    });
-    const shared = await shareText(text, "Calorie Club invite");
-    if (shared.ok) {
-      setStatus("Invite shared.");
-      return;
-    }
-    if (shared.method === "share-abort") {
-      setStatus("Share canceled.");
-      return;
-    }
-    window.location.href = buildSmsUrl(text);
-    setStatus("Opening Messages…");
-  }
-
-  async function copyInvite() {
-    if (!inviteUrl || !inviteCode) return;
-    const text = formatInviteShareText({
-      householdName: household?.name,
-      inviteUrl,
-      inviteCode,
-    });
-    await copyText(text);
-    setStatus("Invite copied.");
-  }
-
-  async function onRotateCode() {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase || !household?.id) return;
-    setBusyFamily(true);
-    try {
-      await rotateInviteCode(supabase, household.id);
-      await refreshHousehold();
-      setStatus("New invite code ready.");
-    } catch (err) {
-      setStatus(err?.message || "Could not refresh invite code.");
-    } finally {
-      setBusyFamily(false);
-    }
-  }
-
-  async function onJoinCode(e) {
-    e.preventDefault();
-    setBusyFamily(true);
-    try {
-      const joined = await joinWithInviteCode(normalizeInviteCode(inviteCodeInput));
-      setStatus(`Joined ${joined.name || "household"}.`);
-      setInviteCodeInput("");
-    } catch (err) {
-      setStatus(err?.message || "Could not join.");
-    } finally {
-      setBusyFamily(false);
-    }
-  }
-
   return (
     <AppShell>
       <PageHero
@@ -168,125 +72,20 @@ export default function SettingsPage() {
         </p>
       ) : null}
 
-      <section className="family-section" style={{ marginTop: 8, marginBottom: 24 }}>
-        <h2 className="section-title" style={{ fontSize: "1.35rem" }}>
-          Family
+      <section className="card" style={{ padding: 16, marginBottom: 20 }}>
+        <h2 className="section-title" style={{ fontSize: "1.25rem", marginTop: 0 }}>
+          Account &amp; family
         </h2>
-        {!configured ? (
-          <p className="muted" style={{ marginTop: 0 }}>
-            Family sharing is not connected on this deploy yet. Recipes stay on
-            this phone until Supabase is linked — see <code>SUPABASE_SETUP.md</code>.
-          </p>
-        ) : !isSignedIn ? (
-          <div className="card" style={{ padding: 16 }}>
-            <p style={{ marginTop: 0 }}>
-              Sign in with a magic link so you and your partner share one kitchen.
-            </p>
-            <Link href="/auth" className="btn btn-accent btn-block" style={{ textAlign: "center" }}>
-              Sign in
-            </Link>
-          </div>
-        ) : (
-          <div className="card" style={{ padding: 16 }}>
-            <p className="muted" style={{ marginTop: 0, marginBottom: 8 }}>
-              Signed in as {user?.email || "family member"}
-              {syncing ? " · syncing…" : ""}
-            </p>
-            <p style={{ margin: "0 0 8px", fontFamily: "var(--font-libre-bodoni), Georgia, serif", fontSize: "1.2rem", color: "var(--accent)" }}>
-              {household?.name || "Our kitchen"}
-            </p>
-            <p className="muted" style={{ marginTop: 0 }}>
-              Invite code: <strong>{inviteCode || "—"}</strong>
-            </p>
-
-            {uploadOffer ? (
-              <div className="card" style={{ padding: 12, marginBottom: 12, background: "var(--cream)" }}>
-                <p style={{ marginTop: 0 }}>
-                  This phone has recipes that aren’t in the household yet. Upload
-                  them once so nothing is lost?
-                </p>
-                <div style={{ display: "grid", gap: 8 }}>
-                  <button type="button" className="btn btn-accent btn-block" onClick={acceptLocalUpload}>
-                    Upload this phone’s data
-                  </button>
-                  <button type="button" className="btn btn-ghost btn-block" onClick={dismissLocalUpload}>
-                    Keep household data instead
-                  </button>
-                </div>
-              </div>
-            ) : null}
-
-            <div style={{ display: "grid", gap: 8, marginBottom: 16 }}>
-              <button type="button" className="btn btn-accent btn-block" onClick={shareInvite} disabled={!inviteUrl}>
-                Text / share invite
-              </button>
-              <button type="button" className="btn btn-ghost btn-block" onClick={copyInvite} disabled={!inviteUrl}>
-                Copy invite link
-              </button>
-              {membership?.role === "owner" ? (
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-block"
-                  onClick={onRotateCode}
-                  disabled={busyFamily}
-                >
-                  New invite code
-                </button>
-              ) : null}
-            </div>
-
-            <h3 style={{ margin: "0 0 8px", fontSize: "0.85rem", letterSpacing: "0.08em", textTransform: "uppercase" }}>
-              Members
-            </h3>
-            <ul style={{ listStyle: "none", padding: 0, margin: "0 0 16px" }}>
-              {(members || []).map((m) => (
-                <li
-                  key={m.userId}
-                  style={{
-                    padding: "10px 0",
-                    borderBottom: "1px solid var(--border)",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    gap: 8,
-                  }}
-                >
-                  <span>{m.email || m.displayName || "Member"}</span>
-                  <span className="muted" style={{ textTransform: "capitalize" }}>
-                    {m.role}
-                  </span>
-                </li>
-              ))}
-            </ul>
-
-            <form onSubmit={onJoinCode}>
-              <div className="field">
-                <label htmlFor="join-code">Have an invite code?</label>
-                <input
-                  id="join-code"
-                  value={inviteCodeInput}
-                  onChange={(e) => setInviteCodeInput(e.target.value)}
-                  placeholder="KITCHEN-AB12"
-                  autoCapitalize="characters"
-                />
-              </div>
-              <button type="submit" className="btn btn-ghost btn-block" disabled={busyFamily || !inviteCodeInput.trim()}>
-                Join household
-              </button>
-            </form>
-
-            <button
-              type="button"
-              className="btn btn-danger btn-block"
-              style={{ marginTop: 16 }}
-              onClick={async () => {
-                await signOut();
-                setStatus("Signed out. Data stays on this phone.");
-              }}
-            >
-              Sign out
-            </button>
-          </div>
-        )}
+        <p className="muted" style={{ marginTop: 0 }}>
+          {isSignedIn
+            ? `Signed in${syncing ? " · syncing…" : ""}. Manage invites and household members on Account.`
+            : configured
+              ? "Sign in from Account to share recipes with your family."
+              : "Family sharing isn’t connected on this deploy yet."}
+        </p>
+        <Link href="/account" className="btn btn-accent btn-block" style={{ textAlign: "center" }}>
+          Open Account
+        </Link>
       </section>
 
       <div style={{ display: "grid", gap: 10, marginTop: 16 }}>

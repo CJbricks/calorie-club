@@ -1,10 +1,8 @@
 /**
  * AppShell.js
- * Sticky top chrome: Calorie Club wordmark (Mezzotint CF via Adobe Fonts)
- * plus a three-item text-only nav bar (Recipe Book, Meal Plan, Shopping
- * List). Site footer with Evrgrn credit, social icons, and quick links.
- * Designed for a 390px phone — clean labels, large tap targets, no
- * hamburger, no emojis.
+ * Sticky top chrome: Calorie Club wordmark (Mezzotint CF via Adobe Fonts),
+ * account icon (top right), and a three-item text-only nav bar. Site footer
+ * with Evrgrn credit, social icons, and quick links. Phone-first.
  */
 
 "use client";
@@ -12,6 +10,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/components/AuthProvider";
 
 const NAV = [
   { href: "/", label: "Recipe Book", match: (p) => p === "/" || p.startsWith("/recipes") },
@@ -27,9 +26,30 @@ const QUICK_LINKS = [
   { href: "/", label: "Recipe Book" },
   { href: "/plan", label: "Meal Plan" },
   { href: "/shopping", label: "Shopping List" },
+  { href: "/account", label: "Account" },
   { href: "/settings", label: "Settings" },
   { href: "/privacy", label: "Privacy Policy" },
 ];
+
+function AccountPersonIcon() {
+  return (
+    <svg
+      className="account-icon-svg"
+      width="26"
+      height="26"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="8" r="3.25" />
+      <path d="M5.5 19.25c1.6-3.1 3.9-4.5 6.5-4.5s4.9 1.4 6.5 4.5" />
+    </svg>
+  );
+}
 
 function GitHubIcon() {
   return (
@@ -50,6 +70,8 @@ function InstagramIcon() {
 export function AppShell({ children, title }) {
   const pathname = usePathname();
   const hideChrome = pathname.includes("/cook");
+  const { isSignedIn } = useAuth();
+  const accountCurrent = pathname.startsWith("/account") || pathname.startsWith("/auth");
 
   if (hideChrome) {
     return <div className="app-shell">{children}</div>;
@@ -58,16 +80,23 @@ export function AppShell({ children, title }) {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div style={{ padding: "12px 16px 6px" }}>
-          <div className="wordmark">Calorie Club</div>
-          {title ? (
-            <p
-              className="muted"
-              style={{ textAlign: "center", margin: "4px 0 0", fontSize: "0.85rem" }}
-            >
-              {title}
-            </p>
-          ) : null}
+        <div className="header-brand-row">
+          <span className="header-brand-balance" aria-hidden="true" />
+          <div className="header-brand-center">
+            <div className="wordmark">Calorie Club</div>
+            {title ? (
+              <p className="muted header-brand-subtitle">{title}</p>
+            ) : null}
+          </div>
+          <Link
+            href="/account"
+            className={`account-icon-btn${isSignedIn ? " is-signed-in" : ""}${accountCurrent ? " is-current" : ""}`}
+            aria-label="Account"
+            aria-current={accountCurrent ? "page" : undefined}
+          >
+            <AccountPersonIcon />
+            {isSignedIn ? <span className="account-icon-dot" aria-hidden="true" /> : null}
+          </Link>
         </div>
         <nav className="top-nav" aria-label="Main">
           {NAV.map((item) => {

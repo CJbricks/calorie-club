@@ -15,7 +15,7 @@ export async function GET(request) {
 
   const supabase = await getSupabaseServerClient();
   if (!supabase) {
-    return NextResponse.redirect(`${origin}/settings?auth=local-only`);
+    return NextResponse.redirect(`${origin}/account?auth=local-only`);
   }
 
   if (code) {

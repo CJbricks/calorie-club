@@ -1,7 +1,7 @@
 /**
  * auth/page.js
  * Friendly magic-link sign-in for family sharing. Chamonix House look,
- * mobile-first. Hidden behind Settings when Supabase is not configured.
+ * mobile-first. Linked from Account; defaults next to /account.
  */
 
 "use client";
@@ -16,7 +16,7 @@ import { LoadingScreen } from "@/components/LoadingScreen";
 function AuthForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const nextPath = params.get("next")?.startsWith("/") ? params.get("next") : "/settings";
+  const nextPath = params.get("next")?.startsWith("/") ? params.get("next") : "/account";
   const { configured, ready, isSignedIn, signInWithMagicLink } = useAuth();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState(params.get("error") || "");
@@ -33,8 +33,8 @@ function AuthForm() {
           Family sync is not connected on this deploy yet. The app still works
           on this phone with local storage.
         </p>
-        <Link href="/settings" className="btn btn-ghost btn-block" style={{ textAlign: "center" }}>
-          Back to Settings
+        <Link href="/account" className="btn btn-ghost btn-block" style={{ textAlign: "center" }}>
+          Back to Account
         </Link>
       </AppShell>
     );
@@ -44,11 +44,11 @@ function AuthForm() {
     return (
       <AppShell>
         <h1 className="section-title">You’re signed in</h1>
-        <p className="muted">Head to Settings → Family to invite your partner.</p>
+        <p className="muted">Head to Account to invite your partner.</p>
         <button
           type="button"
           className="btn btn-accent btn-block"
-          onClick={() => router.push(nextPath || "/settings")}
+          onClick={() => router.push(nextPath || "/account")}
         >
           Continue
         </button>
@@ -121,8 +121,8 @@ function AuthForm() {
       )}
 
       <p style={{ marginTop: 20 }}>
-        <Link href="/settings" className="muted">
-          ← Settings
+        <Link href="/account" className="muted">
+          ← Account
         </Link>
       </p>
     </AppShell>

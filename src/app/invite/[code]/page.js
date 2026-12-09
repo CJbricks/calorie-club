@@ -32,7 +32,7 @@ export default function InvitePage() {
         if (cancelled) return;
         setJoined(true);
         setStatus(`Joined ${household.name || "the household"}.`);
-        setTimeout(() => router.replace("/settings"), 900);
+        setTimeout(() => router.replace("/account"), 900);
       })
       .catch((err) => {
         if (cancelled) return;
@@ -87,8 +87,8 @@ export default function InvitePage() {
       ) : (
         <p className="muted">{joined ? "Done." : "Joining…"}</p>
       )}
-      <Link href="/settings" className="muted">
-        Open Settings
+      <Link href="/account" className="muted">
+        Open Account
       </Link>
     </AppShell>
   );
