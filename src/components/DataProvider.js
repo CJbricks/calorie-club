@@ -1,15 +1,29 @@
 /**
  * DataProvider.js
- * Loads recipes, meal plan, eaten log, and shopping state from local
- * storage and exposes save helpers so every screen shares one source of
- * truth. Also auto-logs past meal-plan days into the eaten log once.
+ * Loads recipes, meal plan, eaten log, and shopping state. Local IndexedDB
+ * is always the cache. When signed into Supabase, reads/writes also sync
+ * to the household, with a one-time offer to upload existing local data.
  */
 
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useAuth } from "@/components/AuthProvider";
+import { cloudHouseholdHasData } from "@/lib/cloudMap";
+import { pullHouseholdData, pushHouseholdData } from "@/lib/cloudSync";
+import { todayKey } from "@/lib/dates";
 import { pendingAutoLogs } from "@/lib/eaten";
 import { withFavoriteToggled } from "@/lib/favorites";
+import { shouldOfferLocalUpload } from "@/lib/household";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   exportData,
   importData,
@@ -17,55 +31,104 @@ import {
   removeSampleData,
   saveAppData,
 } from "@/lib/storage";
-import { todayKey } from "@/lib/dates";
 
 const DataContext = createContext(null);
 
+function emptyBase() {
+  return {
+    recipes: [],
+    mealEntries: [],
+    eatenLog: [],
+    shopping: {
+      checkedKeys: [],
+      manualItems: [],
+      sectionOverrides: {},
+      rangeStart: "",
+      rangeEnd: "",
+      savedLists: [],
+      suppressPlanItems: false,
+    },
+    meta: {},
+  };
+}
+
 export function DataProvider({ children }) {
+  const { configured, isSignedIn, household, ready: authReady } = useAuth();
   const [data, setData] = useState(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
+  const [syncError, setSyncError] = useState("");
+  const [uploadOffer, setUploadOffer] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const dataRef = useRef(null);
+  const householdIdRef = useRef(null);
 
-  const persist = useCallback(async (updater) => {
-    setData((current) => {
-      const base = current || {
-        recipes: [],
-        mealEntries: [],
-        eatenLog: [],
-        shopping: {
-          checkedKeys: [],
-          manualItems: [],
-          sectionOverrides: {},
-          rangeStart: "",
-          rangeEnd: "",
-          savedLists: [],
-          suppressPlanItems: false,
-        },
-        meta: {},
-      };
-      const draft = typeof updater === "function" ? updater(structuredClone(base)) : updater;
-      saveAppData(draft).catch(() => {});
-      return draft;
-    });
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
+
+  useEffect(() => {
+    householdIdRef.current = household?.id || null;
+  }, [household?.id]);
+
+  const pushCloud = useCallback(async (root) => {
+    const householdId = householdIdRef.current;
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !householdId || !root) return;
+    try {
+      setSyncing(true);
+      await pushHouseholdData(supabase, householdId, root);
+      setSyncError("");
+    } catch (err) {
+      setSyncError(err?.message || "Could not sync to the household.");
+    } finally {
+      setSyncing(false);
+    }
   }, []);
 
+  const persist = useCallback(
+    async (updater) => {
+      let draft = null;
+      setData((current) => {
+        const base = current || emptyBase();
+        draft = typeof updater === "function" ? updater(structuredClone(base)) : updater;
+        return draft;
+      });
+      if (!draft) return;
+      try {
+        const saved = await saveAppData(draft);
+        dataRef.current = saved;
+        await pushCloud(saved);
+      } catch {
+        // Local save errors surface via refresh; keep UI responsive.
+      }
+    },
+    [pushCloud],
+  );
+
+  const applyLocalRoot = useCallback(async (next) => {
+    let root = next;
+    const pending = pendingAutoLogs(root.mealEntries, root.eatenLog, todayKey());
+    if (pending.length) {
+      root = {
+        ...root,
+        eatenLog: [...(root.eatenLog || []), ...pending],
+      };
+      await saveAppData(root);
+    }
+    setData(root);
+    dataRef.current = root;
+    return root;
+  }, []);
+
+  // Initial local load (works with or without Supabase).
   useEffect(() => {
     let cancelled = false;
     loadAppData()
       .then(async (next) => {
         if (cancelled) return;
-        // Auto-log past planned meals once (she can undo on the recipe).
-        const pending = pendingAutoLogs(next.mealEntries, next.eatenLog, todayKey());
-        if (pending.length) {
-          next = {
-            ...next,
-            eatenLog: [...(next.eatenLog || []), ...pending],
-          };
-          await saveAppData(next);
-        }
-        if (cancelled) return;
-        setData(next);
-        setReady(true);
+        await applyLocalRoot(next);
+        if (!cancelled) setReady(true);
       })
       .catch((err) => {
         if (cancelled) return;
@@ -75,14 +138,133 @@ export function DataProvider({ children }) {
     return () => {
       cancelled = true;
     };
+  }, [applyLocalRoot]);
+
+  const syncFromCloud = useCallback(async () => {
+    const supabase = getSupabaseBrowserClient();
+    const householdId = householdIdRef.current;
+    if (!supabase || !householdId) return null;
+    setSyncing(true);
+    try {
+      const remote = await pullHouseholdData(supabase, householdId);
+      const local = dataRef.current || (await loadAppData());
+      const remoteHasData = cloudHouseholdHasData({
+        recipes: remote.recipes,
+        mealEntries: remote.mealEntries,
+        eatenLog: remote.eatenLog,
+      });
+
+      if (!remoteHasData && shouldOfferLocalUpload(local)) {
+        setUploadOffer(true);
+        setSyncError("");
+        return local;
+      }
+
+      const merged = {
+        ...remote,
+        meta: {
+          ...remote.meta,
+          cloudUploadedAt: local.meta?.cloudUploadedAt || remote.meta?.cloudUploadedAt,
+        },
+      };
+      const saved = await saveAppData(merged);
+      setData(saved);
+      dataRef.current = saved;
+      setUploadOffer(false);
+      setSyncError("");
+      return saved;
+    } catch (err) {
+      setSyncError(err?.message || "Could not refresh household data.");
+      return null;
+    } finally {
+      setSyncing(false);
+    }
   }, []);
 
+  useEffect(() => {
+    if (!authReady || !configured || !isSignedIn || !household?.id || !ready) return undefined;
+    let cancelled = false;
+    Promise.resolve()
+      .then(async () => {
+        if (cancelled) return;
+        await syncFromCloud();
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, configured, isSignedIn, household?.id, ready, syncFromCloud]);
+
+  // Refresh when the phone returns to the tab.
+  useEffect(() => {
+    if (!configured || !isSignedIn || !household?.id) return undefined;
+    const onFocus = () => {
+      syncFromCloud();
+    };
+    const onVis = () => {
+      if (document.visibilityState === "visible") onFocus();
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [configured, isSignedIn, household?.id, syncFromCloud]);
+
+  const acceptLocalUpload = useCallback(async () => {
+    const supabase = getSupabaseBrowserClient();
+    const householdId = householdIdRef.current;
+    const local = dataRef.current || (await loadAppData());
+    if (!supabase || !householdId) return;
+    setSyncing(true);
+    try {
+      await pushHouseholdData(supabase, householdId, local);
+      const next = {
+        ...local,
+        meta: {
+          ...local.meta,
+          cloudUploadedAt: new Date().toISOString(),
+        },
+      };
+      const saved = await saveAppData(next);
+      setData(saved);
+      dataRef.current = saved;
+      setUploadOffer(false);
+      setSyncError("");
+    } catch (err) {
+      setSyncError(err?.message || "Upload failed.");
+    } finally {
+      setSyncing(false);
+    }
+  }, []);
+
+  const dismissLocalUpload = useCallback(async () => {
+    const local = dataRef.current || (await loadAppData());
+    const next = {
+      ...local,
+      meta: {
+        ...local.meta,
+        cloudUploadedAt: new Date().toISOString(),
+      },
+    };
+    const saved = await saveAppData(next);
+    setData(saved);
+    dataRef.current = saved;
+    setUploadOffer(false);
+    await syncFromCloud();
+  }, [syncFromCloud]);
+
   const refresh = useCallback(async () => {
+    if (configured && isSignedIn && householdIdRef.current) {
+      const remote = await syncFromCloud();
+      if (remote) return remote;
+    }
     const next = await loadAppData();
     setData(next);
     setReady(true);
     return next;
-  }, []);
+  }, [configured, isSignedIn, syncFromCloud]);
 
   const upsertRecipe = useCallback(
     async (recipe) => {
@@ -197,19 +379,16 @@ export function DataProvider({ children }) {
     () => ({
       ready,
       error,
+      syncError,
+      syncing,
+      uploadOffer,
+      acceptLocalUpload,
+      dismissLocalUpload,
       data,
       recipes: data?.recipes || [],
       mealEntries: data?.mealEntries || [],
       eatenLog: data?.eatenLog || [],
-      shopping: data?.shopping || {
-        checkedKeys: [],
-        manualItems: [],
-        sectionOverrides: {},
-        rangeStart: "",
-        rangeEnd: "",
-        savedLists: [],
-        suppressPlanItems: false,
-      },
+      shopping: data?.shopping || emptyBase().shopping,
       refresh,
       upsertRecipe,
       deleteRecipe,
@@ -224,17 +403,26 @@ export function DataProvider({ children }) {
       importData: async (payload) => {
         const next = await importData(payload);
         setData(next);
+        dataRef.current = next;
+        await pushCloud(next);
         return next;
       },
       removeSampleData: async () => {
         const next = await removeSampleData();
         setData(next);
+        dataRef.current = next;
+        await pushCloud(next);
         return next;
       },
     }),
     [
       ready,
       error,
+      syncError,
+      syncing,
+      uploadOffer,
+      acceptLocalUpload,
+      dismissLocalUpload,
       data,
       refresh,
       upsertRecipe,
@@ -246,6 +434,7 @@ export function DataProvider({ children }) {
       addEatenLog,
       removeEatenLogMatch,
       setEatenLog,
+      pushCloud,
     ],
   );
 

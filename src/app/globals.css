@@ -846,6 +846,24 @@ body:has([data-og-source="true"]) footer {
   padding: 8px;
 }
 
+/* Magic-link sign-in — calm, brand-first, phone-friendly. */
+.auth-hero {
+  margin-bottom: 18px;
+  padding: 8px 0 4px;
+}
+
+.auth-eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--font-libre-bodoni), Georgia, serif;
+  color: var(--accent);
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+}
+
+.family-section code {
+  font-size: 0.85em;
+}
+
 .temp-unit-toggle {
   display: flex;
   gap: 4px;

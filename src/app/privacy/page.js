@@ -31,12 +31,16 @@ export default function PrivacyPage() {
             your household.
           </p>
           <p>
-            Calorie Club stores recipes, meal plans, shopping lists, and related
-            notes in this browser on your device (IndexedDB). There is no
-            account sign-in in this version, and we don{"\u2019"}t run ads or
-            analytics trackers in the app. When family sharing is turned on later,
-            household data will live in your household{"\u2019"}s private account
-            storage — still not sold or shared with advertisers.
+            Signed out, Calorie Club keeps recipes, meal plans, shopping lists,
+            and related notes in this browser on your device (IndexedDB). We
+            don{"\u2019"}t run ads or analytics trackers in the app.
+          </p>
+          <p>
+            When you sign in for family sharing, the same kitchen data syncs to
+            your household{"\u2019"}s private Supabase account storage so phones in
+            the household stay in sync. That storage is still yours — we don
+            {"\u2019"}t sell it or share it with advertisers. Magic-link sign-in
+            uses your email only to authenticate you into the household.
           </p>
         </section>
 
