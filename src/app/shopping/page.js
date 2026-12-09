@@ -211,9 +211,10 @@ export default function ShoppingPage() {
       <PageHero
         title="Shopping List"
         subtitle="Everything we need, all in one place."
-        imageSrc="/hero-market.jpg"
-        imageAlt="People shopping in a bright grocery market aisle"
-        objectPosition="45% 40%"
+        imageSrc="/hero-avocado.jpg"
+        imageAlt="Half an avocado on a pink background"
+        objectPosition="50% 50%"
+        overlay="avocado"
         priority
       />
 

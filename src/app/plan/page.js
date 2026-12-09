@@ -99,9 +99,9 @@ export default function MealPlanPage() {
       <PageHero
         title="Meal Plan"
         subtitle="The week ahead, one dinner at a time."
-        imageSrc="/hero-kitchen.jpg"
-        imageAlt="A man and woman cooking together at a gas range in a warm kitchen"
-        objectPosition="38% 45%"
+        imageSrc="/carousel-blurry.jpg"
+        imageAlt="Blurry supermarket interior with bright lights and shelves"
+        objectPosition="50% 45%"
         priority
       />
 
