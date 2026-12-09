@@ -8,7 +8,12 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { durationToMinutes } from "@/lib/iso8601";
 import { parseIngredientLine } from "@/lib/parseIngredientLine";
-import { importRecipeFromHtml } from "@/lib/recipeImport";
+import {
+  cleanPastedIngredientLine,
+  importRecipeFromHtml,
+  importRecipeFromPage,
+  importRecipeFromText,
+} from "@/lib/recipeImport";
 
 const fixturesDir = path.join(import.meta.dirname, "fixtures");
 
@@ -77,5 +82,70 @@ describe("importRecipeFromHtml", () => {
     expect(() => importRecipeFromHtml("<html><body>Hello</body></html>", "https://example.com")).toThrow(
       /No recipe found/i,
     );
+  });
+
+  it("imports Allrecipes JSON-LD when @type is a Recipe+NewsArticle array", () => {
+    const html = loadFixture("recipe-allrecipes-kugel-ld.html");
+    const recipe = importRecipeFromHtml(html, "https://www.allrecipes.com/recipe/25228/kugel/");
+    expect(recipe.title).toMatch(/kugel/i);
+    expect(recipe.ingredients.length).toBeGreaterThanOrEqual(8);
+    expect(recipe.ingredients.some((i) => /noodle/i.test(i.item))).toBe(true);
+    expect(recipe.steps.length).toBeGreaterThanOrEqual(1);
+    expect(recipe.sourceName).toBe("Allrecipes");
+  });
+});
+
+describe("importRecipeFromText", () => {
+  it("parses a pasted ingredients + instructions block", () => {
+    const text = loadFixture("recipe-pasted-text.txt");
+    const recipe = importRecipeFromText(text);
+    expect(recipe.title).toBe("Kugel");
+    expect(recipe.ingredients.length).toBeGreaterThanOrEqual(4);
+    expect(recipe.ingredients[0].item).toMatch(/noodle/i);
+    expect(recipe.steps.length).toBeGreaterThanOrEqual(2);
+    expect(recipe.ovenTemp).toBe(350);
+  });
+
+  it("parses Jina-style markdown with checkbox ingredients", () => {
+    const text = loadFixture("recipe-jina-markdown.txt");
+    const recipe = importRecipeFromText(text, "https://www.budgetbytes.com/homemade-pasta/");
+    expect(recipe.title).toMatch(/homemade pasta/i);
+    expect(recipe.ingredients.length).toBe(4);
+    expect(recipe.ingredients[0].unit).toMatch(/cup/i);
+    expect(recipe.ingredients.some((i) => /egg/i.test(i.item))).toBe(true);
+    expect(recipe.steps.length).toBeGreaterThanOrEqual(3);
+    expect(recipe.sourceName).toBe("Budgetbytes");
+  });
+
+  it("cleans reader checkbox / price noise from ingredient lines", () => {
+    expect(cleanPastedIngredientLine("*   ▢  1¼ cup(200 g)all purpose flour($0.29*)")).toMatch(
+      /flour/i,
+    );
+    expect(cleanPastedIngredientLine("*   ▢  1¼ cup(200 g)all purpose flour($0.29*)")).not.toMatch(
+      /\$/,
+    );
+  });
+});
+
+describe("importRecipeFromPage", () => {
+  it("uses HTML JSON-LD when content-type is html", () => {
+    const html = loadFixture("recipe-allrecipes-style.html");
+    const recipe = importRecipeFromPage({
+      text: html,
+      url: "https://www.allrecipes.com/recipe/10813/cookies/",
+      contentType: "text/html",
+    });
+    expect(recipe.title).toBe("Classic Chocolate Chip Cookies");
+  });
+
+  it("falls back to text parsing for plain reader output", () => {
+    const text = loadFixture("recipe-jina-markdown.txt");
+    const recipe = importRecipeFromPage({
+      text,
+      url: "https://www.budgetbytes.com/homemade-pasta/",
+      contentType: "text/plain",
+    });
+    expect(recipe.title).toMatch(/pasta/i);
+    expect(recipe.ingredients.length).toBe(4);
   });
 });
