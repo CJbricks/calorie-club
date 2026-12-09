@@ -55,6 +55,8 @@ function migrateRecipe(recipe) {
     tags,
     sourceUrl: recipe.sourceUrl || "",
     sourceName: recipe.sourceName || "",
+    book: recipe.book || "",
+    page: recipe.page || "",
     // Older exports / samples without the flag stay unfavorited.
     isFavorite: Boolean(recipe.isFavorite),
     // Backfill starter recipes that lost (or never had) isSample.
@@ -305,6 +307,8 @@ export function createEmptyRecipe() {
     tags: [],
     sourceUrl: "",
     sourceName: "",
+    book: "",
+    page: "",
     servings: 4,
     prepMinutes: 0,
     cookMinutes: 0,

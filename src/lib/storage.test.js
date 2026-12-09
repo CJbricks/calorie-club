@@ -183,6 +183,29 @@ describe("storage seed + export/import", () => {
     expect(restored.recipes[0].sourceName).toBe("");
   });
 
+  it("persists book and page and defaults when missing", async () => {
+    const data = await loadAppData();
+    data.recipes[0] = {
+      ...data.recipes[0],
+      book: "Dessert Person",
+      page: "112",
+    };
+    await saveAppData(data);
+    const exported = await exportData();
+    expect(exported.recipes[0].book).toBe("Dessert Person");
+    expect(exported.recipes[0].page).toBe("112");
+
+    const legacy = {
+      ...exported,
+      recipes: exported.recipes.map(({ book: _b, page: _p, ...rest }) => rest),
+    };
+    await __resetStorageForTests();
+    await importData(legacy);
+    const restored = await loadAppData();
+    expect(restored.recipes[0].book).toBe("");
+    expect(restored.recipes[0].page).toBe("");
+  });
+
   it("persists cook time + oven temp and defaults missing meta on import", async () => {
     const data = await loadAppData();
     data.recipes[0] = {

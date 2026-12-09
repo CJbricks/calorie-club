@@ -49,7 +49,7 @@ Account / family sharing lives at `/account` (header person icon). Settings / ba
 - **Recipe Book categories** — Breakfast, Dinner, Desserts, Quick Meal Ideas (multi-select). Free-form tags are secondary.
 - **Usage tracking** — “We made this” plus auto-log of past meal-plan days; shows “Made N times, last on…”, Family Favorites sort, undo.
 - **What do we eat tonight?** — Family Favorite suggestions or a Try Something New quiz that opens recipe-site searches and can save a recipe from a pasted link (title + URL + category for now).
-- **Recipes** — photo (local), servings, times, calories/serving, ingredients, steps, prep notes. Cook mode scales servings, checks off steps/ingredients, wake lock when supported.
+- **Recipes** — photo (local), servings, times, calories/serving, ingredients, steps, prep notes, optional cookbook book/page. Add via type-in, link, paste text, or **From photo** (signed-in household; vision via Vercel AI Gateway). Cook mode scales servings, checks off steps/ingredients, wake lock when supported.
 - **Meal plan** — breakfast / lunch / dinner / snack. Thumb-friendly day sheet.
 - **Shopping list** — combine/scale ingredients, store sections, Save to Phone (Web Share), Text List (`sms:`), Copy, Download .txt, save in app.
 - **Data** — IndexedDB via `src/lib/storage.js`. Export / import JSON. Sample recipes on first run.
@@ -76,6 +76,30 @@ Look borrowed from chamonixhouse.com: cream `#FAF3DE`, charcoal `#2E2C2C`, accen
 - Hero (`public/hero-kitchen.jpg`): [Soroush Karimi](https://unsplash.com/@soroushkarimi) on Unsplash. Cover crop uses `object-position: 38% 45%` for phone.
 - Share / Open Graph (`src/app/opengraph-image.jpg`, `twitter-image.jpg`): [Becca Tapert](https://unsplash.com/@beccatapert) on Unsplash. Alt text: “Calorie Club”.
 
+## Photo import (AI Gateway)
+
+`POST /api/recipes/from-photo` reads up to 4 resized JPEGs with a vision model and
+returns a draft for the recipe form. Requires a signed-in Supabase household and
+the `try_consume_photo_import` SQL (see `SUPABASE_SETUP.md`). Photos are never stored.
+
+**Auth**
+
+- On Vercel: use deployment **OIDC** (no API key). Enable the project’s OIDC token
+  if the team hasn’t already (`VERCEL_OIDC_TOKEN` is injected automatically).
+- Locally: set `AI_GATEWAY_API_KEY` in `.env.local` (create a key in the Vercel
+  dashboard → AI Gateway). The AI SDK uses that key when OIDC isn’t present.
+
+**Optional env**
+
+| Name | Purpose |
+|------|---------|
+| `PHOTO_IMPORT_MODEL` | Gateway model id (default `google/gemini-2.5-flash`) |
+| `AI_GATEWAY_API_KEY` | Local / non-Vercel auth fallback |
+
+The route sets `providerOptions.gateway.zeroDataRetention` and
+`disallowPromptTraining` when available. Households are capped at **25** photo
+imports per UTC day.
+
 ## Later (not in v1)
 
-In-app search results and auto-importing ingredients from a recipe URL are planned for the database/server phase. v1 only opens external site searches and stores link + title + category.
+In-app search results from recipe sites beyond link/paste/photo import remain open.

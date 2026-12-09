@@ -27,6 +27,8 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
     tags: Array.isArray(initial.tags) ? initial.tags : [],
     sourceUrl: initial.sourceUrl || "",
     sourceName: initial.sourceName || "",
+    book: initial.book || "",
+    page: initial.page || "",
     ovenTemp: initial.ovenTemp ?? "",
     ovenTempUnit: normalizeOvenTempUnit(initial.ovenTempUnit),
   });
@@ -103,6 +105,8 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
         tags: (recipe.tags || []).map((t) => String(t).trim()).filter(Boolean),
         sourceUrl: String(recipe.sourceUrl || "").trim(),
         sourceName: String(recipe.sourceName || "").trim(),
+        book: String(recipe.book || "").trim(),
+        page: String(recipe.page || "").trim(),
         isFavorite: Boolean(recipe.isFavorite),
         servings: Number(recipe.servings) || 1,
         prepMinutes: Number(recipe.prepMinutes) || 0,
@@ -237,6 +241,28 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
           onChange={(e) => update("sourceUrl", e.target.value)}
           placeholder="https://"
         />
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+        <div className="field">
+          <label htmlFor="book">Book (optional)</label>
+          <input
+            id="book"
+            value={recipe.book || ""}
+            onChange={(e) => update("book", e.target.value)}
+            placeholder="e.g. Dessert Person"
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="page">Page</label>
+          <input
+            id="page"
+            value={recipe.page || ""}
+            onChange={(e) => update("page", e.target.value)}
+            placeholder="e.g. 112"
+            inputMode="numeric"
+          />
+        </div>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>

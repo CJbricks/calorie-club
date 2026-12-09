@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
+  <rect width="900" height="1200" fill="#FFF8EE"/>
+  <text x="60" y="90" font-family="Georgia, serif" font-size="48" fill="#2E2C2C">Lemon Olive Oil Cake</text>
+  <text x="60" y="160" font-family="Helvetica, sans-serif" font-size="28" font-weight="700" fill="#2E2C2C">Steps</text>
+  <text x="60" y="220" font-family="Helvetica, sans-serif" font-size="24" fill="#2E2C2C">1. Heat oven to 350°F. Grease a 9-inch pan.</text>
+  <text x="60" y="280" font-family="Helvetica, sans-serif" font-size="24" fill="#2E2C2C">2. Whisk flour, baking powder, and salt.</text>
+  <text x="60" y="340" font-family="Helvetica, sans-serif" font-size="24" fill="#2E2C2C">3. Beat eggs and sugar, then stream in oil.</text>
+  <text x="60" y="400" font-family="Helvetica, sans-serif" font-size="24" fill="#2E2C2C">4. Fold in dry ingredients, lemon zest, and juice.</text>
+  <text x="60" y="460" font-family="Helvetica, sans-serif" font-size="24" fill="#2E2C2C">5. Bake 45 minutes until golden. Cool before slicing.</text>
+  <text x="60" y="540" font-family="Helvetica, sans-serif" font-size="20" fill="#888">Notes: Dust with powdered sugar to serve.</text>
+</svg>

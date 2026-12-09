@@ -59,7 +59,7 @@ The `*` preview patterns cover Vercel preview deployments. Localhost is for deve
 2. Paste the full contents of [`supabase/setup_all.sql`](supabase/setup_all.sql).
 3. Click **Run**. Safe to re-run.
 4. Confirm tables exist under **Table Editor**:  
-   `households`, `household_members`, `recipes`, `meal_entries`, `eaten_log`, `shopping_state`.
+   `households`, `household_members`, `recipes`, `meal_entries`, `eaten_log`, `shopping_state`, `photo_import_usage`.
 
 Individual migration files under `supabase/migrations/` remain for reference; `setup_all.sql` is the one to paste.
 
@@ -69,6 +69,26 @@ If the project already ran an older `setup_all.sql`, also run:
   so household create is atomic (and `households_select` matches the live policy).
 - [`supabase/migrations/20261209_revoke_invite_lookup_anon.sql`](supabase/migrations/20261209_revoke_invite_lookup_anon.sql)
   so `find_household_by_invite` is signed-in only (`anon` cannot execute it).
+- [`supabase/migrations/20261209_recipe_book_page_photo_import.sql`](supabase/migrations/20261209_recipe_book_page_photo_import.sql)
+  for optional recipe `book` / `page` columns, `photo_import_usage`, and
+  `try_consume_photo_import` (25 photo imports per household per UTC day).
+
+## Photo import (Vercel AI Gateway)
+
+After the SQL above is applied:
+
+1. On the Vercel project **calorie-club**, ensure **OIDC** is available for
+   deployments (AI Gateway uses the deployment OIDC token — no key needed in
+   Production/Preview). Open team AI Gateway
+   (https://vercel.com/cj-christians-projects/~/ai-gateway) and **add a credit
+   card** so free/paid Gateway credit can be used — without that, vision calls
+   return 403.
+2. Optional: set `PHOTO_IMPORT_MODEL` (default `google/gemini-2.5-flash`).
+3. For local `npm run dev`, set `AI_GATEWAY_API_KEY` in `.env.local` (OIDC is
+   automatic only on Vercel deployments).
+
+Photos sent to `/api/recipes/from-photo` are processed in memory and never written
+to Supabase Storage or recipe rows.
 - [`supabase/migrations/20261209_backfill_is_sample.sql`](supabase/migrations/20261209_backfill_is_sample.sql)
   so known starter recipes are marked `is_sample` for meal-plan Reset.
 
