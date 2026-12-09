@@ -31,7 +31,11 @@ export function TonightCard({ onOpen }) {
       className="card"
       style={{
         width: "100%",
-        textAlign: "left",
+        textAlign: "center",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        alignItems: "center",
         padding: 16,
         marginBottom: 16,
         background: "linear-gradient(135deg, #2E2C2C 0%, #4A3F35 100%)",
@@ -51,7 +55,7 @@ export function TonightCard({ onOpen }) {
         What do we eat tonight?
       </div>
       <div style={{ marginTop: 6, opacity: 0.9, fontSize: "0.95rem" }}>
-        Family favorite or try something new — tap to decide.
+        Tap to try
       </div>
     </button>
   );
