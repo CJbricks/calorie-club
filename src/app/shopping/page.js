@@ -181,23 +181,32 @@ export default function ShoppingPage() {
         Pull ingredients from planned meals, check them off, then save or send the list.
       </p>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-        <div className="field">
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
+          gap: 12,
+          width: "100%",
+        }}
+      >
+        <div className="field" style={{ minWidth: 0 }}>
           <label htmlFor="start">From</label>
           <input
             id="start"
             type="date"
             value={rangeStart}
             onChange={(e) => setRangeStart(e.target.value)}
+            style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box" }}
           />
         </div>
-        <div className="field">
+        <div className="field" style={{ minWidth: 0 }}>
           <label htmlFor="end">To</label>
           <input
             id="end"
             type="date"
             value={rangeEnd}
             onChange={(e) => setRangeEnd(e.target.value)}
+            style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box" }}
           />
         </div>
       </div>

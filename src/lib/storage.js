@@ -197,6 +197,7 @@ export async function removeSampleData() {
   const sampleIds = new Set(data.recipes.filter((r) => r.isSample).map((r) => r.id));
   data.recipes = data.recipes.filter((r) => !r.isSample);
   data.mealEntries = data.mealEntries.filter((e) => !sampleIds.has(e.recipeId));
+  data.eatenLog = (data.eatenLog || []).filter((e) => !sampleIds.has(e.recipeId));
   data.meta.seeded = false;
   return saveAppData(data);
 }

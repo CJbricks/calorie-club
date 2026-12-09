@@ -192,6 +192,15 @@ button {
   color: var(--charcoal);
   font-size: 1rem;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.field input[type="date"] {
+  /* iOS/Android date inputs can ignore width without this. */
+  min-width: 0;
+  max-width: 100%;
 }
 
 .field textarea {
