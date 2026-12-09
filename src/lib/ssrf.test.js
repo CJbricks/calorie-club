@@ -4,7 +4,12 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { assertSafeHttpUrl, isPrivateIp } from "@/lib/ssrf";
+import {
+  assertSafeHttpUrl,
+  browserFetchHeaders,
+  isBlockedHttpStatus,
+  isPrivateIp,
+} from "@/lib/ssrf";
 
 describe("isPrivateIp", () => {
   it("flags loopback, RFC1918, and link-local", () => {
@@ -30,5 +35,26 @@ describe("assertSafeHttpUrl", () => {
     expect(() => assertSafeHttpUrl("http://127.0.0.1/")).toThrow(/security/i);
     expect(() => assertSafeHttpUrl("http://192.168.0.5/")).toThrow(/security/i);
     expect(() => assertSafeHttpUrl("not a url")).toThrow(/valid link/i);
+  });
+});
+
+describe("browserFetchHeaders", () => {
+  it("sends a Chrome-like UA and Sec-Fetch navigation hints", () => {
+    const headers = browserFetchHeaders();
+    expect(headers["user-agent"]).toMatch(/Chrome\/131/);
+    expect(headers.accept).toMatch(/text\/html/);
+    expect(headers["accept-language"]).toMatch(/en-US/);
+    expect(headers["sec-fetch-mode"]).toBe("navigate");
+    expect(headers["upgrade-insecure-requests"]).toBe("1");
+  });
+});
+
+describe("isBlockedHttpStatus", () => {
+  it("treats paywall / bot-block statuses as blocked", () => {
+    expect(isBlockedHttpStatus(402)).toBe(true);
+    expect(isBlockedHttpStatus(403)).toBe(true);
+    expect(isBlockedHttpStatus(451)).toBe(true);
+    expect(isBlockedHttpStatus(200)).toBe(false);
+    expect(isBlockedHttpStatus(404)).toBe(false);
   });
 });

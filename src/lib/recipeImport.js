@@ -287,3 +287,207 @@ export function importRecipeFromHtml(html, pageUrl) {
     sourceName: siteNameFromHtml(html, pageUrl),
   });
 }
+
+const SECTION_HEADING =
+  /^(?:#{1,6}\s*)?(?:\*\*)?(ingredients?|instructions?|directions?|method|steps?|preparation|how\s+to(?:\s+make)?)(?:\*\*)?\s*:?\s*$/i;
+
+function stripMarkdownDecor(line) {
+  return String(line || "")
+    .replace(/!\[[^\]]*]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)]\([^)]*\)/g, "$1")
+    .replace(/[*_`]+/g, "")
+    .trim();
+}
+
+const UNICODE_FRACTIONS = {
+  "¼": "1/4",
+  "½": "1/2",
+  "¾": "3/4",
+  "⅓": "1/3",
+  "⅔": "2/3",
+  "⅛": "1/8",
+  "⅜": "3/8",
+  "⅝": "5/8",
+  "⅞": "7/8",
+};
+
+function normalizeUnicodeFractions(text) {
+  return String(text || "").replace(/[¼½¾⅓⅔⅛⅜⅝⅞]/g, (ch) => {
+    const frac = UNICODE_FRACTIONS[ch];
+    return frac ? ` ${frac}` : ch;
+  });
+}
+
+/** Clean a bullet / checkbox ingredient line from reader markdown or paste. */
+export function cleanPastedIngredientLine(line) {
+  let text = stripMarkdownDecor(line);
+  text = text
+    .replace(/^[-*•‣▪︎]+?\s*/u, "")
+    .replace(/^[▢□☐]\s*/u, "")
+    .replace(/^\d+[.)]\s+/, "")
+    .replace(/\(\$[^)]*\)\*?/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  // "1¼ cup(200 g)all purpose flour" → "1 1/4 cup all purpose flour"
+  text = text.replace(/([a-zA-Z)])\(/g, "$1 (").replace(/\)(?=[A-Za-z])/g, ") ");
+  text = text.replace(/\(\s*[\d.,]+\s*[a-zA-Z]+\s*\)/g, "");
+  text = normalizeUnicodeFractions(text).replace(/\s+/g, " ").trim();
+  return text;
+}
+
+function looksLikeIngredientLine(line) {
+  const cleaned = cleanPastedIngredientLine(line);
+  if (!cleaned || cleaned.length > 180) return false;
+  if (/^(serves|servings|yield|prep|cook|total|time|print|save|jump)\b/i.test(cleaned)) {
+    return false;
+  }
+  if (/^(gather|make a well|mix|knead|transfer|bring|add|heat|preheat|combine)\b/i.test(cleaned)) {
+    // Instruction-ish — only treat as ingredient if it starts with a quantity.
+    return /^(\d|¼|½|¾|⅓|⅔)/.test(cleaned);
+  }
+  return (
+    /^(\d|¼|½|¾|⅓|⅔)/.test(cleaned) ||
+    /\b(cups?|tbsp|tsp|tablespoons?|teaspoons?|ounces?|oz|pounds?|lbs?|grams?|kg|ml|cloves?|pinch|package|can)\b/i.test(
+      cleaned,
+    )
+  );
+}
+
+function looksLikeStepLine(line) {
+  const cleaned = stripMarkdownDecor(line)
+    .replace(/^[-*•]+?\s*/u, "")
+    .replace(/^\d+[.)]\s+/, "")
+    .trim();
+  if (!cleaned || cleaned.length < 12) return false;
+  if (looksLikeIngredientLine(cleaned) && cleaned.length < 80) return false;
+  return true;
+}
+
+function jinaMetaTitle(text) {
+  const match = String(text || "").match(/^Title:\s*(.+)$/im);
+  return match?.[1]?.replace(/\s*[•·].*$/, "").replace(/\s*Recipe\s*$/i, "").trim() || "";
+}
+
+/**
+ * Parse free-form / reader markdown recipe text into a schema-like node.
+ * Prefers labeled Ingredients / Instructions sections; otherwise uses
+ * quantity-looking lines then the rest as steps.
+ */
+export function parseRecipeText(text) {
+  const raw = String(text || "").replace(/\r\n/g, "\n").trim();
+  if (!raw) return null;
+
+  // Prefer embedded JSON-LD if the user pasted full HTML.
+  if (/application\/ld\+json/i.test(raw) || /itemtype=["'][^"']*Recipe["']/i.test(raw)) {
+    const fromHtml = findRecipeInHtml(raw);
+    if (fromHtml) return fromHtml;
+  }
+
+  const lines = raw
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !/^URL Source:/i.test(l) && !/^Published Time:/i.test(l) && !/^Markdown Content:\s*$/i.test(l));
+
+  let title = jinaMetaTitle(raw);
+  const ingredients = [];
+  const steps = [];
+  let section = "unknown";
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (/^Title:/i.test(line)) continue;
+
+    const heading = line.match(SECTION_HEADING);
+    if (heading) {
+      const key = heading[1].toLowerCase();
+      section = /^ingred/.test(key) ? "ingredients" : "steps";
+      continue;
+    }
+
+    if (!title) {
+      const candidate = stripMarkdownDecor(line)
+        .replace(/^#+\s*/, "")
+        .trim();
+      if (candidate && !SECTION_HEADING.test(candidate) && candidate.length < 120) {
+        title = candidate;
+        continue;
+      }
+    }
+
+    if (section === "ingredients") {
+      if (SECTION_HEADING.test(line)) continue;
+      const cleaned = cleanPastedIngredientLine(line);
+      if (cleaned) ingredients.push(cleaned);
+      continue;
+    }
+
+    if (section === "steps") {
+      const cleaned = stripMarkdownDecor(line)
+        .replace(/^[-*•]+?\s*/u, "")
+        .replace(/^\d+[.)]\s+/, "")
+        .trim();
+      if (cleaned) steps.push(cleaned);
+      continue;
+    }
+
+    if (looksLikeIngredientLine(line)) {
+      ingredients.push(cleanPastedIngredientLine(line));
+      section = section === "unknown" ? "ingredients-guess" : section;
+      continue;
+    }
+
+    if (section === "ingredients-guess" && looksLikeStepLine(line)) {
+      section = "steps";
+      const cleaned = stripMarkdownDecor(line)
+        .replace(/^[-*•]+?\s*/u, "")
+        .replace(/^\d+[.)]\s+/, "")
+        .trim();
+      if (cleaned) steps.push(cleaned);
+    }
+  }
+
+  if (!title && !ingredients.length) return null;
+  if (!ingredients.length && !steps.length) return null;
+
+  return {
+    name: title || "Imported recipe",
+    recipeIngredient: ingredients,
+    recipeInstructions: steps,
+  };
+}
+
+/**
+ * Paste / reader-text → app recipe draft. Uses parseIngredientLine for
+ * each ingredient row.
+ */
+export function importRecipeFromText(text, pageUrl = "") {
+  const node = parseRecipeText(text);
+  if (!node) {
+    throw new Error(
+      "Couldn’t find ingredients in that text. Paste the ingredient list (and steps if you have them).",
+    );
+  }
+  return mapSchemaRecipeToApp(node, {
+    sourceUrl: pageUrl,
+    sourceName: pageUrl ? siteNameFromUrl(pageUrl) : "",
+  });
+}
+
+/**
+ * Import from either HTML or plain/reader text.
+ */
+export function importRecipeFromPage(page) {
+  const text = page?.text || "";
+  const pageUrl = page?.url || "";
+  const contentType = page?.contentType || "";
+
+  if (/html|xml/i.test(contentType) || /<script|<html|application\/ld\+json/i.test(text)) {
+    try {
+      return importRecipeFromHtml(text, pageUrl);
+    } catch (err) {
+      // Fall through to text parsing for reader markdown wrapped as html-ish.
+      if (!/No recipe found/i.test(err?.message || "")) throw err;
+    }
+  }
+  return importRecipeFromText(text, pageUrl);
+}

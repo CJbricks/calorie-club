@@ -7,10 +7,38 @@
 
 import dns from "node:dns/promises";
 import net from "node:net";
-import { SITE_URL } from "@/lib/siteUrl";
 
 const BLOCKED_HOSTS = new Set(["localhost", "metadata.google.internal"]);
-const DEFAULT_USER_AGENT = `Mozilla/5.0 (compatible; CalorieClubBot/1.0; +${SITE_URL})`;
+
+/** Current Chrome desktop UA — many recipe CDNs reject bot-style agents. */
+export const BROWSER_USER_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+const DEFAULT_USER_AGENT = BROWSER_USER_AGENT;
+
+/** Realistic browser navigation headers for public recipe pages. */
+export function browserFetchHeaders(userAgent = DEFAULT_USER_AGENT) {
+  return {
+    "user-agent": userAgent,
+    accept:
+      "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+    "accept-language": "en-US,en;q=0.9",
+    "accept-encoding": "gzip, deflate, br",
+    "cache-control": "no-cache",
+    "sec-ch-ua": '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-platform": '"Windows"',
+    "sec-fetch-dest": "document",
+    "sec-fetch-mode": "navigate",
+    "sec-fetch-site": "none",
+    "sec-fetch-user": "?1",
+    "upgrade-insecure-requests": "1",
+  };
+}
+
+export function isBlockedHttpStatus(status) {
+  return status === 401 || status === 402 || status === 403 || status === 451;
+}
 
 function ipv4ToInt(ip) {
   return ip.split(".").reduce((acc, part) => (acc << 8) + Number(part), 0) >>> 0;
@@ -103,7 +131,7 @@ export async function assertPublicHostname(hostname) {
 
 /**
  * Fetch a URL with SSRF checks, timeout, redirect hop validation,
- * and a max response byte size. Returns { url, contentType, text }.
+ * and a max response byte size. Returns { url, contentType, text, status }.
  */
 export async function fetchPublicUrl(input, options = {}) {
   const {
@@ -111,6 +139,7 @@ export async function fetchPublicUrl(input, options = {}) {
     maxBytes = 2_500_000,
     maxRedirects = 5,
     userAgent = DEFAULT_USER_AGENT,
+    headers: extraHeaders = {},
   } = options;
 
   let current = assertSafeHttpUrl(input);
@@ -125,8 +154,8 @@ export async function fetchPublicUrl(input, options = {}) {
         method: "GET",
         redirect: "manual",
         headers: {
-          "user-agent": userAgent,
-          accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+          ...browserFetchHeaders(userAgent),
+          ...extraHeaders,
         },
         signal: controller.signal,
       });
@@ -147,13 +176,13 @@ export async function fetchPublicUrl(input, options = {}) {
       continue;
     }
 
-    if (
-      response.status === 401 ||
-      response.status === 402 ||
-      response.status === 403 ||
-      response.status === 451
-    ) {
-      throw new Error("That site blocked us from reading the recipe. Try another link, or type it in.");
+    if (isBlockedHttpStatus(response.status)) {
+      const err = new Error(
+        "That site blocked us from reading the recipe. Try another link, or type it in.",
+      );
+      err.code = "SITE_BLOCKED";
+      err.status = response.status;
+      throw err;
     }
     if (!response.ok) {
       throw new Error("We couldn’t load that page. Try another link, or type the recipe in.");
@@ -166,7 +195,7 @@ export async function fetchPublicUrl(input, options = {}) {
       if (Buffer.byteLength(text, "utf8") > maxBytes) {
         throw new Error("That page is too large to import.");
       }
-      return { url: current.href, contentType, text };
+      return { url: current.href, contentType, text, status: response.status };
     }
 
     const chunks = [];
@@ -186,7 +215,7 @@ export async function fetchPublicUrl(input, options = {}) {
       chunks.push(value);
     }
     const text = Buffer.concat(chunks.map((c) => Buffer.from(c))).toString("utf8");
-    return { url: current.href, contentType, text };
+    return { url: current.href, contentType, text, status: response.status };
   }
 
   throw new Error("That site redirected too many times.");
