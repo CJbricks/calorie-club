@@ -19,6 +19,17 @@ function emptyShopping() {
   };
 }
 
+function normalizeOvenTempUnit(unit) {
+  const u = String(unit || "").trim().toUpperCase();
+  return u === "C" ? "C" : "F";
+}
+
+function normalizeOvenTemp(temp) {
+  if (temp === "" || temp == null) return "";
+  const n = Number(temp);
+  return Number.isFinite(n) ? String(n) : "";
+}
+
 /** App recipe → DB row. */
 export function recipeToRow(recipe, householdId) {
   const categories = normalizeCategories(recipe);
@@ -32,6 +43,9 @@ export function recipeToRow(recipe, householdId) {
     servings: recipe.servings == null || recipe.servings === "" ? null : Number(recipe.servings),
     prep_minutes: Number(recipe.prepMinutes) || 0,
     cook_minutes: Number(recipe.cookMinutes) || 0,
+    // ovenTemp is optional; store as text so blank stays blank across sync.
+    oven_temp: normalizeOvenTemp(recipe.ovenTemp),
+    oven_temp_unit: normalizeOvenTempUnit(recipe.ovenTempUnit),
     calories_per_serving:
       recipe.caloriesPerServing == null ? "" : String(recipe.caloriesPerServing),
     photo_data_url: String(recipe.photoDataUrl || ""),
@@ -48,6 +62,7 @@ export function recipeToRow(recipe, householdId) {
 /** DB row → app recipe. */
 export function rowToRecipe(row) {
   if (!row) return null;
+  const ovenTempRaw = normalizeOvenTemp(row.oven_temp);
   return {
     id: row.id,
     title: row.title || "",
@@ -57,6 +72,8 @@ export function rowToRecipe(row) {
     servings: row.servings == null ? "" : Number(row.servings),
     prepMinutes: Number(row.prep_minutes) || 0,
     cookMinutes: Number(row.cook_minutes) || 0,
+    ovenTemp: ovenTempRaw === "" ? "" : Number(ovenTempRaw),
+    ovenTempUnit: normalizeOvenTempUnit(row.oven_temp_unit),
     caloriesPerServing: row.calories_per_serving ?? "",
     photoDataUrl: row.photo_data_url || "",
     prepNotes: row.prep_notes || "",

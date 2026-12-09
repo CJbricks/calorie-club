@@ -39,6 +39,8 @@ create table if not exists public.recipes (
   servings numeric,
   prep_minutes integer not null default 0,
   cook_minutes integer not null default 0,
+  oven_temp text not null default '',
+  oven_temp_unit text not null default 'F' check (oven_temp_unit in ('F', 'C')),
   calories_per_serving text not null default '',
   photo_data_url text not null default '',
   prep_notes text not null default '',

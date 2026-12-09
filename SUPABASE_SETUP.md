@@ -56,7 +56,10 @@ The `*` preview patterns cover Vercel preview deployments. Localhost is for deve
 2. Paste the full contents of  
    [`supabase/migrations/20261209_household_sharing.sql`](supabase/migrations/20261209_household_sharing.sql)
 3. Click **Run**.
-4. Confirm tables exist under **Table Editor**:  
+4. Also run  
+   [`supabase/migrations/20261209_recipe_oven_temp.sql`](supabase/migrations/20261209_recipe_oven_temp.sql)  
+   (adds oven temp columns; safe if the base migration already included them).
+5. Confirm tables exist under **Table Editor**:  
    `households`, `household_members`, `recipes`, `meal_entries`, `eaten_log`, `shopping_state`.
 
 ### 5. Smoke-check in the app

@@ -27,7 +27,9 @@ describe("recipe mapping", () => {
       sourceUrl: "https://example.com",
       servings: 4,
       prepMinutes: 10,
-      cookMinutes: 20,
+      cookMinutes: 75,
+      ovenTemp: 350,
+      ovenTempUnit: "F",
       caloriesPerServing: 500,
       photoDataUrl: "",
       prepNotes: "Chop ahead",
@@ -43,12 +45,31 @@ describe("recipe mapping", () => {
     expect(row.is_favorite).toBe(true);
     expect(row.is_sample).toBe(false);
     expect(row.source_url).toBe("https://example.com");
+    expect(row.cook_minutes).toBe(75);
+    expect(row.oven_temp).toBe("350");
+    expect(row.oven_temp_unit).toBe("F");
 
     const back = rowToRecipe(row);
     expect(back.title).toBe("Tacos");
     expect(back.isFavorite).toBe(true);
     expect(back.categories).toEqual(["dinner", "quick"]);
     expect(back.sourceUrl).toBe("https://example.com");
+    expect(back.cookMinutes).toBe(75);
+    expect(back.ovenTemp).toBe(350);
+    expect(back.ovenTempUnit).toBe("F");
+  });
+
+  it("defaults missing oven temp fields from older rows", () => {
+    const back = rowToRecipe({
+      id: "legacy",
+      title: "Soup",
+      categories: ["dinner"],
+      tags: [],
+      prep_minutes: 5,
+      cook_minutes: 20,
+    });
+    expect(back.ovenTemp).toBe("");
+    expect(back.ovenTempUnit).toBe("F");
   });
 });
 
