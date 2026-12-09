@@ -43,7 +43,7 @@ export function HomeHero() {
       <div className="home-hero-copy">
         <p className="home-hero-title">Calorie Club</p>
         <p className="home-hero-subtitle">
-          Recipes, plans, and lists for the kitchen
+          For when they ask you what{"\u2019"}s for dinner.
         </p>
       </div>
     </section>
