@@ -96,9 +96,10 @@ the `try_consume_photo_import` SQL (see `SUPABASE_SETUP.md`). Photos are never s
 | `PHOTO_IMPORT_MODEL` | Gateway model id (default `google/gemini-2.5-flash`) |
 | `AI_GATEWAY_API_KEY` | Local / non-Vercel auth fallback |
 
-The route sets `providerOptions.gateway.zeroDataRetention` and
-`disallowPromptTraining` when available. Households are capped at **25** photo
-imports per UTC day.
+The route sets `providerOptions.gateway.disallowPromptTraining: true` (Hobby-safe;
+does not enable zero data retention, which needs a paid plan or purchased Gateway
+credits). Households are capped at **25** successful photo imports per UTC day —
+failed reads do not consume a slot.
 
 ## Later (not in v1)
 
