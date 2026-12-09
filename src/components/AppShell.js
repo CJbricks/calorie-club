@@ -1,8 +1,9 @@
 /**
  * AppShell.js
- * Sticky top chrome: Calorie Club wordmark plus a three-item nav bar
- * (Recipe Book, Meal Plan, Create Shopping List). Designed for a 390px
- * phone — short labels with icons, large tap targets, no hamburger.
+ * Sticky top chrome: Calorie Club wordmark (Mezzotint CF via Adobe Fonts)
+ * plus a three-item text-only nav bar (Recipe Book, Meal Plan, Create
+ * Shopping List). Designed for a 390px phone — clean labels, large tap
+ * targets, no hamburger, no emojis.
  */
 
 "use client";
@@ -11,12 +12,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const NAV = [
-  { href: "/", label: "Recipe Book", icon: "📖", match: (p) => p === "/" || p.startsWith("/recipes") },
-  { href: "/plan", label: "Meal Plan", icon: "📅", match: (p) => p.startsWith("/plan") },
+  { href: "/", label: "Recipe Book", match: (p) => p === "/" || p.startsWith("/recipes") },
+  { href: "/plan", label: "Meal Plan", match: (p) => p.startsWith("/plan") },
   {
     href: "/shopping",
     label: "Create Shopping List",
-    icon: "🛒",
     match: (p) => p.startsWith("/shopping"),
   },
 ];
@@ -52,10 +52,7 @@ export function AppShell({ children, title }) {
                 href={item.href}
                 aria-current={current ? "page" : undefined}
               >
-                <span className="nav-icon" aria-hidden>
-                  {item.icon}
-                </span>
-                <span>{item.label}</span>
+                {item.label}
               </Link>
             );
           })}
