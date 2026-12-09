@@ -60,16 +60,75 @@ button {
   padding: 16px 16px calc(96px + var(--safe-bottom));
 }
 
-/* Home hero: tall on phones but capped so tonight card peeks in;
-   tablet/desktop = former 240px max + 800px. */
+/* Home hero — chamonixhouse-style aspect banner:
+   1:1 on phones, 16:9 from ~750px up, capped near 90svh on ultrawide. */
 .home-hero {
-  height: clamp(280px, 65svh, 560px);
+  position: relative;
+  width: 100vw;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  margin-bottom: 18px;
+  overflow: hidden;
+  border-radius: 0;
+  aspect-ratio: 1 / 1;
+  max-height: 90svh;
+  background: linear-gradient(135deg, #2e2c2c 0%, #4a3f35 45%, #eb4622 160%);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 750px) {
   .home-hero {
-    height: 1040px;
+    aspect-ratio: 16 / 9;
   }
+}
+
+.home-hero-image {
+  border-radius: 0;
+}
+
+.home-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(46, 44, 44, 0.32) 0%,
+    rgba(46, 44, 44, 0.52) 100%
+  );
+  pointer-events: none;
+}
+
+.home-hero-copy {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  text-align: center;
+}
+
+.home-hero-title {
+  margin: 0;
+  font-family: var(--font-libre-bodoni), Georgia, serif;
+  color: #faf3de;
+  font-size: clamp(1.85rem, 6.5vw, 2.75rem);
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  text-shadow: 0 1px 3px rgba(46, 44, 44, 0.4);
+}
+
+.home-hero-subtitle {
+  margin: 10px 0 0;
+  color: rgba(250, 243, 222, 0.96);
+  font-family: var(--font-libre-franklin), Helvetica, sans-serif;
+  font-size: clamp(0.9rem, 2.4vw, 1.05rem);
+  font-weight: 600;
+  max-width: 320px;
+  text-shadow: 0 1px 2px rgba(46, 44, 44, 0.35);
 }
 
 .wordmark {
