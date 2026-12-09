@@ -60,6 +60,18 @@ button {
   padding: 16px 16px calc(96px + var(--safe-bottom));
 }
 
+/* Home hero: tall on phones but capped so tonight card peeks in;
+   tablet/desktop = former 240px max + 800px. */
+.home-hero {
+  height: clamp(280px, 65svh, 560px);
+}
+
+@media (min-width: 768px) {
+  .home-hero {
+    height: 1040px;
+  }
+}
+
 .wordmark {
   font-family: var(--font-libre-bodoni), Georgia, serif;
   color: var(--accent);

@@ -1,10 +1,11 @@
 /**
  * HomeHero.js
- * Short mobile-first hero for the Recipe Book landing view. Uses
+ * Tall home hero for the Recipe Book landing view. Uses
  * public/hero-kitchen.jpg (couple cooking at a gas range). Cover-fit with
- * a focal position that keeps the people in frame on a ~390px phone crop,
- * plus a charcoal overlay so cream Libre Bodoni type stays legible.
- * A warm charcoal gradient sits behind the image as a soft fallback.
+ * a focal position that keeps the people in frame, plus a charcoal overlay
+ * so cream Libre Bodoni type stays legible. Phone height is capped (~65svh)
+ * so the "What do we eat tonight?" card still peeks above the fold; from
+ * tablet up the hero is the previous max (240px) plus 800px = 1040px.
  */
 
 "use client";
@@ -17,6 +18,7 @@ export function HomeHero() {
 
   return (
     <section
+      className="home-hero"
       aria-label="Calorie Club"
       style={{
         position: "relative",
@@ -25,8 +27,6 @@ export function HomeHero() {
         right: "50%",
         marginLeft: "-50vw",
         marginRight: "-50vw",
-        // Short on phones so search + first recipes stay above the fold.
-        height: "clamp(148px, 32vw, 240px)",
         marginBottom: 18,
         overflow: "hidden",
         background:
