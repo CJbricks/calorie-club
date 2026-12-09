@@ -298,7 +298,7 @@ begin
   for attempt in 1..8 loop
     suffix := '';
     for i in 1..4 loop
-      suffix := suffix || substr(alphabet, 1 + (get_byte(gen_random_bytes(1), 0) % length(alphabet)), 1);
+      suffix := suffix || substr(alphabet, 1 + (get_byte(extensions.gen_random_bytes(1), 0) % length(alphabet)), 1);
     end loop;
     code := 'KITCHEN-' || suffix;
 
