@@ -3,7 +3,7 @@
  * Root server shell: fonts, metadata (including Open Graph / Twitter
  * share cards), PWA-friendly viewport, and the Chakra + data providers.
  * Loads Adobe Fonts (Typekit kit cdz6nxz) for Mezzotint CF on the header
- * wordmark. Safe-area and phone width are handled in CSS.
+ * wordmark and home hero title. Safe-area and phone width are handled in CSS.
  */
 
 import { Libre_Bodoni, Libre_Franklin } from "next/font/google";
@@ -77,7 +77,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${libreBodoni.variable} ${libreFranklin.variable}`} suppressHydrationWarning>
       <head>
-        {/* Adobe Fonts — Mezzotint CF for the header wordmark only. */}
+        {/* Adobe Fonts — Mezzotint CF for header wordmark + hero title. */}
         <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
         <link rel="stylesheet" href="https://use.typekit.net/cdz6nxz.css" />
       </head>
