@@ -72,6 +72,8 @@ If the project already ran an older `setup_all.sql`, also run:
 - [`supabase/migrations/20261209_recipe_book_page_photo_import.sql`](supabase/migrations/20261209_recipe_book_page_photo_import.sql)
   for optional recipe `book` / `page` columns, `photo_import_usage`, and
   `try_consume_photo_import` (25 photo imports per household per UTC day).
+- [`supabase/migrations/20261209_backfill_is_sample.sql`](supabase/migrations/20261209_backfill_is_sample.sql)
+  so known starter recipes are marked `is_sample` for meal-plan Reset.
 
 ## Photo import (Vercel AI Gateway)
 
@@ -89,8 +91,6 @@ After the SQL above is applied:
 
 Photos sent to `/api/recipes/from-photo` are processed in memory and never written
 to Supabase Storage or recipe rows.
-- [`supabase/migrations/20261209_backfill_is_sample.sql`](supabase/migrations/20261209_backfill_is_sample.sql)
-  so known starter recipes are marked `is_sample` for meal-plan Reset.
 
 ### 5. Smoke-check in the app
 
