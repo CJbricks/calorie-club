@@ -5,6 +5,9 @@
 
 import { createInviteCode, normalizeInviteCode } from "@/lib/household";
 
+/** In-flight ensureHousehold promises keyed by user id (tab-local dedupe). */
+const ensureInflight = new Map();
+
 async function requireUser(supabase) {
   const { data, error } = await supabase.auth.getUser();
   if (error) throw error;
@@ -12,48 +15,55 @@ async function requireUser(supabase) {
   return data.user;
 }
 
-/** Create a household for the current user (first sign-in). */
-export async function createHousehold(supabase, { name = "Our kitchen" } = {}) {
-  const user = await requireUser(supabase);
-  const inviteCode = createInviteCode();
-
-  const created = await supabase
-    .from("households")
-    .insert({
-      name,
-      invite_code: inviteCode,
-      created_by: user.id,
-    })
-    .select("id, name, invite_code, created_at")
-    .single();
-
-  if (created.error) throw created.error;
-
-  const member = await supabase.from("household_members").insert({
-    household_id: created.data.id,
-    user_id: user.id,
-    email: user.email || "",
-    display_name: user.email?.split("@")[0] || "Family",
-    role: "owner",
-  });
-
-  if (member.error) throw member.error;
-
+function mapHouseholdRow(row) {
+  if (!row) return null;
   return {
-    id: created.data.id,
-    name: created.data.name,
-    inviteCode: created.data.invite_code,
-    createdAt: created.data.created_at,
+    id: row.id,
+    name: row.name,
+    inviteCode: row.invite_code,
+    createdAt: row.created_at,
   };
+}
+
+/**
+ * Create a household for the current user (first sign-in).
+ * Uses the create_household RPC so household + owner membership are atomic
+ * and concurrent callers share one household.
+ */
+export async function createHousehold(supabase, { name = "Our kitchen" } = {}) {
+  await requireUser(supabase);
+
+  const result = await supabase.rpc("create_household", { p_name: name });
+  if (result.error) throw result.error;
+
+  const row = Array.isArray(result.data) ? result.data[0] : result.data;
+  const household = mapHouseholdRow(row);
+  if (!household) throw new Error("Could not create household.");
+  return household;
 }
 
 /** Ensure the signed-in user has a household (create if missing). */
 export async function ensureHousehold(supabase) {
-  const { fetchMyHousehold } = await import("@/lib/cloudSync");
-  const current = await fetchMyHousehold(supabase);
-  if (current?.household) return current;
-  const household = await createHousehold(supabase);
-  return fetchMyHousehold(supabase).then((next) => next || { household });
+  const user = await requireUser(supabase);
+  const key = user.id;
+  const existing = ensureInflight.get(key);
+  if (existing) return existing;
+
+  const pending = (async () => {
+    const { fetchMyHousehold } = await import("@/lib/cloudSync");
+    const current = await fetchMyHousehold(supabase);
+    if (current?.household) return current;
+    await createHousehold(supabase);
+    return fetchMyHousehold(supabase).then((next) => {
+      if (next?.household) return next;
+      throw new Error("Could not load household after create.");
+    });
+  })().finally(() => {
+    if (ensureInflight.get(key) === pending) ensureInflight.delete(key);
+  });
+
+  ensureInflight.set(key, pending);
+  return pending;
 }
 
 /** Look up a household by invite code (RPC). */
@@ -104,10 +114,5 @@ export async function rotateInviteCode(supabase, householdId) {
     .select("id, name, invite_code, created_at")
     .single();
   if (result.error) throw result.error;
-  return {
-    id: result.data.id,
-    name: result.data.name,
-    inviteCode: result.data.invite_code,
-    createdAt: result.data.created_at,
-  };
+  return mapHouseholdRow(result.data);
 }
