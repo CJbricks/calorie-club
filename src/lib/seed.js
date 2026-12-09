@@ -1,0 +1,195 @@
+/**
+ * seed.js
+ * A few friendly sample recipes so the app is not empty on first open.
+ * They are marked isSample so the Settings screen can remove them easily.
+ */
+
+export function createSampleRecipes() {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: "sample-sheet-pan-chicken",
+      title: "Sheet-Pan Lemon Chicken",
+      category: "dinner",
+      servings: 4,
+      prepMinutes: 15,
+      cookMinutes: 35,
+      caloriesPerServing: 420,
+      photoDataUrl: "",
+      prepNotes:
+        "Marinate chicken in lemon, garlic, and olive oil up to a day ahead. Chop veggies the morning of.",
+      ingredients: [
+        { id: "i1", quantity: 1.5, unit: "lb", item: "chicken thighs", note: "bone-in" },
+        { id: "i2", quantity: 1, unit: "", item: "lemon", note: "zested and juiced" },
+        { id: "i3", quantity: 4, unit: "cloves", item: "garlic", note: "minced" },
+        { id: "i4", quantity: 2, unit: "tbsp", item: "olive oil", note: "" },
+        { id: "i5", quantity: 1, unit: "lb", item: "baby potatoes", note: "halved" },
+        { id: "i6", quantity: 1, unit: "bunch", item: "broccoli", note: "florets" },
+        { id: "i7", quantity: 1, unit: "tsp", item: "salt", note: "" },
+        { id: "i8", quantity: 0.5, unit: "tsp", item: "black pepper", note: "" },
+      ],
+      steps: [
+        { id: "s1", text: "Heat oven to 425°F. Line a sheet pan." },
+        { id: "s2", text: "Toss chicken with lemon, garlic, oil, salt, and pepper." },
+        { id: "s3", text: "Spread potatoes on the pan; roast 15 minutes." },
+        { id: "s4", text: "Add chicken and broccoli; roast 20 more minutes until done." },
+        { id: "s5", text: "Rest 5 minutes, then serve with pan juices." },
+      ],
+      isSample: true,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: "sample-overnight-oats",
+      title: "Berry Overnight Oats",
+      category: "breakfast",
+      servings: 2,
+      prepMinutes: 10,
+      cookMinutes: 0,
+      caloriesPerServing: 310,
+      photoDataUrl: "",
+      prepNotes: "Mix jars the night before. Add berries in the morning so they stay bright.",
+      ingredients: [
+        { id: "i1", quantity: 1, unit: "cup", item: "rolled oats", note: "" },
+        { id: "i2", quantity: 1, unit: "cup", item: "milk", note: "dairy or oat" },
+        { id: "i3", quantity: 0.5, unit: "cup", item: "Greek yogurt", note: "" },
+        { id: "i4", quantity: 1, unit: "tbsp", item: "honey", note: "" },
+        { id: "i5", quantity: 1, unit: "cup", item: "mixed berries", note: "fresh or frozen" },
+        { id: "i6", quantity: 1, unit: "tsp", item: "vanilla", note: "" },
+      ],
+      steps: [
+        { id: "s1", text: "Stir oats, milk, yogurt, honey, and vanilla in a jar." },
+        { id: "s2", text: "Cover and chill overnight (at least 4 hours)." },
+        { id: "s3", text: "Top with berries and eat cold, or warm gently." },
+      ],
+      isSample: true,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: "sample-taco-salad",
+      title: "Weeknight Taco Salad",
+      category: "dinner",
+      servings: 4,
+      prepMinutes: 20,
+      cookMinutes: 12,
+      caloriesPerServing: 480,
+      photoDataUrl: "",
+      prepNotes:
+        "Brown the turkey and season it ahead; reheat while you chop lettuce and toppings.",
+      ingredients: [
+        { id: "i1", quantity: 1, unit: "lb", item: "ground turkey", note: "" },
+        { id: "i2", quantity: 1, unit: "packet", item: "taco seasoning", note: "" },
+        { id: "i3", quantity: 1, unit: "head", item: "romaine lettuce", note: "chopped" },
+        { id: "i4", quantity: 1, unit: "cup", item: "cherry tomatoes", note: "halved" },
+        { id: "i5", quantity: 1, unit: "cup", item: "shredded cheese", note: "" },
+        { id: "i6", quantity: 1, unit: "can", item: "black beans", note: "drained" },
+        { id: "i7", quantity: 1, unit: "", item: "avocado", note: "sliced" },
+        { id: "i8", quantity: 0.5, unit: "cup", item: "salsa", note: "" },
+      ],
+      steps: [
+        { id: "s1", text: "Brown turkey in a skillet; stir in taco seasoning and a splash of water." },
+        { id: "s2", text: "Chop lettuce and prep toppings while meat finishes." },
+        { id: "s3", text: "Build bowls: lettuce, turkey, beans, tomato, cheese, avocado, salsa." },
+      ],
+      isSample: true,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: "sample-garlic-green-beans",
+      title: "Garlicky Green Beans",
+      category: "side",
+      servings: 4,
+      prepMinutes: 8,
+      cookMinutes: 10,
+      caloriesPerServing: 90,
+      photoDataUrl: "",
+      prepNotes: "Trim beans up to two days ahead and keep in a sealed bag in the fridge.",
+      ingredients: [
+        { id: "i1", quantity: 1, unit: "lb", item: "green beans", note: "trimmed" },
+        { id: "i2", quantity: 3, unit: "cloves", item: "garlic", note: "thinly sliced" },
+        { id: "i3", quantity: 1, unit: "tbsp", item: "butter", note: "" },
+        { id: "i4", quantity: 1, unit: "tbsp", item: "olive oil", note: "" },
+        { id: "i5", quantity: 0.5, unit: "tsp", item: "salt", note: "" },
+      ],
+      steps: [
+        { id: "s1", text: "Boil or steam green beans until bright and tender-crisp, about 4 minutes." },
+        { id: "s2", text: "Drain well. Warm butter and oil in a skillet; cook garlic 30 seconds." },
+        { id: "s3", text: "Toss beans with garlic, salt, and a squeeze of lemon if you like." },
+      ],
+      isSample: true,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+}
+
+/** Sample meal-plan entries for the current week so Plan/Dinners look alive. */
+export function createSampleMealEntries(recipes, anchorDate = new Date()) {
+  const dinners = recipes.filter((r) => r.category === "dinner");
+  const breakfast = recipes.find((r) => r.category === "breakfast");
+  const side = recipes.find((r) => r.category === "side");
+  if (dinners.length === 0) return [];
+
+  const d = anchorDate instanceof Date ? anchorDate : new Date(anchorDate);
+  const day = d.getDay();
+  const mondayOffset = day === 0 ? -6 : 1 - day;
+  const monday = new Date(d);
+  monday.setDate(d.getDate() + mondayOffset);
+
+  const key = (offset) => {
+    const x = new Date(monday);
+    x.setDate(monday.getDate() + offset);
+    const y = x.getFullYear();
+    const m = String(x.getMonth() + 1).padStart(2, "0");
+    const dd = String(x.getDate()).padStart(2, "0");
+    return `${y}-${m}-${dd}`;
+  };
+
+  const entries = [
+    {
+      id: "sample-meal-mon-dinner",
+      date: key(0),
+      mealSlot: "dinner",
+      recipeId: dinners[0].id,
+      servings: dinners[0].servings,
+    },
+    {
+      id: "sample-meal-wed-dinner",
+      date: key(2),
+      mealSlot: "dinner",
+      recipeId: dinners[1]?.id || dinners[0].id,
+      servings: dinners[1]?.servings || dinners[0].servings,
+    },
+    {
+      id: "sample-meal-fri-dinner",
+      date: key(4),
+      mealSlot: "dinner",
+      recipeId: dinners[0].id,
+      servings: dinners[0].servings,
+    },
+  ];
+
+  if (breakfast) {
+    entries.push({
+      id: "sample-meal-tue-breakfast",
+      date: key(1),
+      mealSlot: "breakfast",
+      recipeId: breakfast.id,
+      servings: breakfast.servings,
+    });
+  }
+  if (side) {
+    entries.push({
+      id: "sample-meal-mon-side",
+      date: key(0),
+      mealSlot: "dinner",
+      recipeId: side.id,
+      servings: side.servings,
+    });
+    // Actually putting side as dinner slot is odd - better as a second dinner
+    // entry is OK for "side with the chicken". Keep it.
+  }
+  return entries;
+}
