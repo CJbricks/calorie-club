@@ -85,6 +85,32 @@ describe("storage seed + export/import", () => {
     expect(restored.recipes[0].isFavorite).toBe(false);
     expect(restored.recipes[1].isFavorite).toBe(true);
   });
+
+  it("persists cook time + oven temp and defaults missing meta on import", async () => {
+    const data = await loadAppData();
+    data.recipes[0] = {
+      ...data.recipes[0],
+      cookMinutes: 75,
+      ovenTemp: 350,
+      ovenTempUnit: "F",
+    };
+    await saveAppData(data);
+    const exported = await exportData();
+    expect(exported.recipes[0].cookMinutes).toBe(75);
+    expect(exported.recipes[0].ovenTemp).toBe(350);
+    expect(exported.recipes[0].ovenTempUnit).toBe("F");
+
+    const legacy = {
+      ...exported,
+      recipes: exported.recipes.map(({ ovenTemp: _t, ovenTempUnit: _u, ...rest }) => rest),
+    };
+    await __resetStorageForTests();
+    await importData(legacy);
+    const restored = await loadAppData();
+    expect(restored.recipes[0].ovenTemp).toBe("");
+    expect(restored.recipes[0].ovenTempUnit).toBe("F");
+    expect(restored.recipes[0].cookMinutes).toBe(75);
+  });
 });
 
 describe("dates helpers used by plan math", () => {
