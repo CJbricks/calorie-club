@@ -10,6 +10,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { LoadingScreen } from "@/components/LoadingScreen";
+import { PageHero } from "@/components/PageHero";
 import { RecipeForm } from "@/components/RecipeForm";
 import { useAppData } from "@/components/DataProvider";
 import { createEmptyRecipe } from "@/lib/storage";
@@ -75,7 +76,13 @@ function NewRecipeInner() {
 
   return (
     <AppShell>
-      <h1 className="section-title">New recipe</h1>
+      <PageHero
+        title="New recipe"
+        subtitle="Type it in, or paste a link."
+        imageSrc="/hero-kitchen.jpg"
+        imageAlt="A man and woman cooking together at a gas range in a warm kitchen"
+        objectPosition="38% 45%"
+      />
 
       <div className="chip-row" style={{ marginBottom: 16 }} role="group" aria-label="Add recipe method">
         <button

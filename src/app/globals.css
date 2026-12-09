@@ -137,6 +137,99 @@ button {
   text-shadow: 0 1px 2px rgba(46, 44, 44, 0.35);
 }
 
+/* Page heroes — same Chamonix full-bleed idea as home, but shorter so
+   controls stay near the top on phones (~4:3 / 16:6, max ~45svh). */
+.page-hero {
+  position: relative;
+  width: 100vw;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  margin-bottom: 16px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  max-height: 45svh;
+  background: linear-gradient(135deg, #2e2c2c 0%, #4a3f35 45%, #eb4622 160%);
+}
+
+@media (min-width: 750px) {
+  .page-hero {
+    aspect-ratio: 16 / 6;
+  }
+}
+
+.page-hero-image {
+  border-radius: 0;
+}
+
+.page-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(46, 44, 44, 0.34) 0%,
+    rgba(46, 44, 44, 0.55) 100%
+  );
+  pointer-events: none;
+}
+
+/* Avocado / pink photo needs a stronger dark scrim for cream type. */
+.page-hero--avocado .page-hero-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(46, 44, 44, 0.42) 0%,
+    rgba(46, 44, 44, 0.62) 100%
+  );
+}
+
+.page-hero-copy {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 20px;
+  text-align: center;
+}
+
+.page-hero-title {
+  margin: 0;
+  font-family: "mezzotint-cf", var(--font-libre-bodoni), Georgia, serif;
+  font-weight: 400;
+  font-style: normal;
+  color: #faf3de;
+  font-size: clamp(1.45rem, 4.8vw, 2.1rem);
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  text-shadow: 0 1px 3px rgba(46, 44, 44, 0.45);
+}
+
+.page-hero-subtitle {
+  margin: 8px 0 0;
+  color: rgba(250, 243, 222, 0.96);
+  font-family: var(--font-libre-franklin), Helvetica, sans-serif;
+  font-size: clamp(0.88rem, 2.3vw, 1.02rem);
+  font-weight: 600;
+  max-width: 340px;
+  text-wrap: balance;
+  text-shadow: 0 1px 2px rgba(46, 44, 44, 0.4);
+}
+
+/* Bare OG composition page — no app chrome chrome padding. */
+body:has([data-og-source="true"]) {
+  background: #111;
+}
+
+body:has([data-og-source="true"]) .app-shell,
+body:has([data-og-source="true"]) header,
+body:has([data-og-source="true"]) footer {
+  display: none;
+}
+
 .wordmark {
   font-family: var(--font-libre-bodoni), Georgia, serif;
   color: var(--accent);

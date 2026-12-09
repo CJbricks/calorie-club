@@ -77,7 +77,16 @@ export function AppShell({ children, title }) {
           >
             Soroush Karimi
           </a>
-          {" & "}
+          {", "}
+          <a
+            href="https://unsplash.com/@thoughtcatalog"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "inherit", textDecoration: "underline" }}
+          >
+            Thought Catalog
+          </a>
+          {", & "}
           <a
             href="https://unsplash.com/@beccatapert"
             target="_blank"

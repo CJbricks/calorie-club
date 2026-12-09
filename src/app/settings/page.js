@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { LoadingScreen } from "@/components/LoadingScreen";
+import { PageHero } from "@/components/PageHero";
 import { useAppData } from "@/components/DataProvider";
 
 export default function SettingsPage() {
@@ -48,8 +49,14 @@ export default function SettingsPage() {
 
   return (
     <AppShell>
-      <h1 className="section-title">Settings</h1>
-      <p className="muted">Back up your recipes and meal plan, or clear the sample data.</p>
+      <PageHero
+        title="Settings"
+        subtitle="Your kitchen, your way."
+        imageSrc="/hero-kitchen.jpg"
+        imageAlt="A man and woman cooking together at a gas range in a warm kitchen"
+        objectPosition="38% 45%"
+        priority
+      />
 
       {status ? (
         <p className="card" style={{ padding: 12 }} role="status">
@@ -93,7 +100,7 @@ export default function SettingsPage() {
           device. No account required for v1.
         </p>
         <p className="muted" style={{ fontSize: "0.85rem" }}>
-          Hero photo by{" "}
+          Photos by{" "}
           <a
             href="https://unsplash.com/@soroushkarimi"
             target="_blank"
@@ -102,7 +109,16 @@ export default function SettingsPage() {
           >
             Soroush Karimi
           </a>
-          ; share image by{" "}
+          ,{" "}
+          <a
+            href="https://unsplash.com/@thoughtcatalog"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "var(--accent)", textDecoration: "underline" }}
+          >
+            Thought Catalog
+          </a>
+          , and{" "}
           <a
             href="https://unsplash.com/@beccatapert"
             target="_blank"

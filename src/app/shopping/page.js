@@ -25,6 +25,7 @@ import {
 import { useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { LoadingScreen } from "@/components/LoadingScreen";
+import { PageHero } from "@/components/PageHero";
 import { useAppData } from "@/components/DataProvider";
 import { STORE_SECTIONS } from "@/lib/constants";
 import { addDays, todayKey, weekKeys } from "@/lib/dates";
@@ -207,10 +208,15 @@ export default function ShoppingPage() {
 
   return (
     <AppShell>
-      <h1 className="section-title">Create Shopping List</h1>
-      <p className="muted" style={{ marginTop: 0 }}>
-        Pull ingredients from planned meals, check them off, then save or send the list.
-      </p>
+      <PageHero
+        title="Shopping List"
+        subtitle="Everything we need, all in one place."
+        imageSrc="/hero-avocado.jpg"
+        imageAlt="Half an avocado on a pink background"
+        objectPosition="50% 50%"
+        overlay="avocado"
+        priority
+      />
 
       <div
         style={{
