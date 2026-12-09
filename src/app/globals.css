@@ -60,8 +60,8 @@ button {
   padding: 16px 16px calc(96px + var(--safe-bottom));
 }
 
-/* Home hero — chamonixhouse-style aspect banner:
-   1:1 on phones, 16:9 from ~750px up, capped near 90svh on ultrawide. */
+/* Home hero — chamonixhouse-style aspect banner + cream carousel bar.
+   Image area: 1:1 on phones, 16:9 from ~750px up, capped near 90svh. */
 .home-hero {
   position: relative;
   width: 100vw;
@@ -72,15 +72,37 @@ button {
   margin-bottom: 18px;
   overflow: hidden;
   border-radius: 0;
+  background: #faf3de;
+}
+
+.home-hero-carousel {
+  width: 100%;
+  gap: 0 !important;
+}
+
+.home-hero-media {
+  position: relative;
+  width: 100%;
   aspect-ratio: 1 / 1;
   max-height: 90svh;
+  overflow: hidden;
   background: linear-gradient(135deg, #2e2c2c 0%, #4a3f35 45%, #eb4622 160%);
 }
 
 @media (min-width: 750px) {
-  .home-hero {
+  .home-hero-media {
     aspect-ratio: 16 / 9;
   }
+}
+
+.home-hero-item-group {
+  height: 100%;
+}
+
+.home-hero-item {
+  position: relative;
+  height: 100%;
+  min-width: 100%;
 }
 
 .home-hero-image {
@@ -100,15 +122,69 @@ button {
 }
 
 .home-hero-copy {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 2;
-  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 16px 20px;
   text-align: center;
+  pointer-events: none;
+}
+
+.home-hero-bar {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  background: #faf3de;
+  color: var(--charcoal);
+}
+
+.home-hero-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: var(--charcoal);
+  cursor: pointer;
+}
+
+.home-hero-arrow:hover,
+.home-hero-arrow:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
+.home-hero-dots {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.home-hero-dots [data-part="indicator"] {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #cfc8b8;
+  cursor: pointer;
+}
+
+.home-hero-dots [data-part="indicator"][data-current] {
+  background: var(--charcoal);
 }
 
 /* Hero brand title — same Mezzotint CF as the header wordmark.

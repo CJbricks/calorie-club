@@ -101,30 +101,31 @@ export default function SettingsPage() {
         </p>
         <p className="muted" style={{ fontSize: "0.85rem" }}>
           Photos by{" "}
-          <a
-            href="https://unsplash.com/@soroushkarimi"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "var(--accent)", textDecoration: "underline" }}
-          >
+          <a href="https://unsplash.com/@soroushkarimi" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", textDecoration: "underline" }}>
             Soroush Karimi
           </a>
           ,{" "}
-          <a
-            href="https://unsplash.com/@thoughtcatalog"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "var(--accent)", textDecoration: "underline" }}
-          >
+          <a href="https://unsplash.com/@thoughtcatalog" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", textDecoration: "underline" }}>
             Thought Catalog
           </a>
+          ,{" "}
+          <a href="https://unsplash.com/@brittaniburns" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", textDecoration: "underline" }}>
+            Brittani Burns
+          </a>
+          ,{" "}
+          <a href="https://unsplash.com/@rapdelarea" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", textDecoration: "underline" }}>
+            Rap Dela Rea
+          </a>
+          ,{" "}
+          <a href="https://unsplash.com/@ozym" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", textDecoration: "underline" }}>
+            Osmany M Leyva Aldana
+          </a>
+          ,{" "}
+          <a href="https://unsplash.com/@fikrirasyid" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", textDecoration: "underline" }}>
+            Fikri Rasyid
+          </a>
           , and{" "}
-          <a
-            href="https://unsplash.com/@beccatapert"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "var(--accent)", textDecoration: "underline" }}
-          >
+          <a href="https://unsplash.com/@beccatapert" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", textDecoration: "underline" }}>
             Becca Tapert
           </a>{" "}
           on Unsplash.
