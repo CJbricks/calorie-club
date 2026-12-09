@@ -173,18 +173,21 @@ button {
   flex: 1;
 }
 
+.home-hero-dots button,
 .home-hero-dots [data-part="indicator"] {
-  width: 8px;
-  height: 8px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: #cfc8b8;
+  width: 8px !important;
+  height: 8px !important;
+  min-width: 8px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #b7b0a0 !important;
   cursor: pointer;
 }
 
+.home-hero-dots button[data-current],
 .home-hero-dots [data-part="indicator"][data-current] {
-  background: var(--charcoal);
+  background: var(--charcoal) !important;
 }
 
 /* Hero brand title — same Mezzotint CF as the header wordmark.
