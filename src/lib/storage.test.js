@@ -86,6 +86,28 @@ describe("storage seed + export/import", () => {
     expect(restored.recipes[1].isFavorite).toBe(true);
   });
 
+  it("persists sourceName on export/import and defaults when missing", async () => {
+    const data = await loadAppData();
+    data.recipes[0] = {
+      ...data.recipes[0],
+      sourceUrl: "https://www.allrecipes.com/recipe/1/",
+      sourceName: "Allrecipes",
+    };
+    await saveAppData(data);
+    const exported = await exportData();
+    expect(exported.recipes[0].sourceName).toBe("Allrecipes");
+
+    const legacy = {
+      ...exported,
+      recipes: exported.recipes.map(({ sourceName: _s, ...rest }) => rest),
+    };
+    await __resetStorageForTests();
+    await importData(legacy);
+    const restored = await loadAppData();
+    expect(restored.recipes[0].sourceUrl).toContain("allrecipes.com");
+    expect(restored.recipes[0].sourceName).toBe("");
+  });
+
   it("persists cook time + oven temp and defaults missing meta on import", async () => {
     const data = await loadAppData();
     data.recipes[0] = {
