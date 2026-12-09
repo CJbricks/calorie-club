@@ -102,7 +102,11 @@ export function HomeHero() {
           >
             <ThinChevron dir="left" />
           </Carousel.PrevTrigger>
-          <Carousel.Indicators className="home-hero-dots" />
+          <Carousel.IndicatorGroup className="home-hero-dots">
+            {SLIDES.map((slide, index) => (
+              <Carousel.Indicator key={slide.src} index={index} />
+            ))}
+          </Carousel.IndicatorGroup>
           <Carousel.NextTrigger
             className="home-hero-arrow"
             aria-label="Next photo"

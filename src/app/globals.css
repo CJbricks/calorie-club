@@ -173,8 +173,9 @@ button {
   flex: 1;
 }
 
-.home-hero-dots button,
-.home-hero-dots [data-part="indicator"] {
+/* Indicators get home-hero-dots on each button (Chakra Indicators API). */
+.home-hero-bar [data-part="indicator"],
+.home-hero-bar .carousel__indicator {
   width: 8px !important;
   height: 8px !important;
   min-width: 8px !important;
@@ -185,9 +186,9 @@ button {
   cursor: pointer;
 }
 
-.home-hero-dots button[data-current],
-.home-hero-dots [data-part="indicator"][data-current] {
-  background: var(--charcoal) !important;
+.home-hero-bar [data-part="indicator"][data-current],
+.home-hero-bar .carousel__indicator[data-current] {
+  background: #2e2c2c !important;
 }
 
 /* Hero brand title — same Mezzotint CF as the header wordmark.
