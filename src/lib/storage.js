@@ -8,6 +8,7 @@
 
 import { DATA_VERSION } from "@/lib/constants";
 import { normalizeCategories } from "@/lib/eaten";
+import { withRecipeMetaDefaults } from "@/lib/recipeMeta";
 import { createSampleMealEntries, createSampleRecipes } from "@/lib/seed";
 
 const DB_NAME = "calorie-club";
@@ -36,21 +37,21 @@ const EMPTY_ROOT = () => ({
   },
 });
 
-/** Ensure recipes use categories[] + tags[] + isFavorite shape. */
+/** Ensure recipes use categories[] + tags[] + isFavorite + oven meta shape. */
 function migrateRecipe(recipe) {
   if (!recipe || typeof recipe !== "object") return recipe;
   const categories = normalizeCategories(recipe);
   const tags = Array.isArray(recipe.tags)
     ? recipe.tags.map((t) => String(t).trim()).filter(Boolean)
     : [];
-  return {
+  return withRecipeMetaDefaults({
     ...recipe,
     categories,
     tags,
     sourceUrl: recipe.sourceUrl || "",
     // Older exports / samples without the flag stay unfavorited.
     isFavorite: Boolean(recipe.isFavorite),
-  };
+  });
 }
 
 function migrateRoot(root) {
@@ -265,6 +266,8 @@ export function createEmptyRecipe() {
     servings: 4,
     prepMinutes: 0,
     cookMinutes: 0,
+    ovenTemp: "",
+    ovenTempUnit: "F",
     caloriesPerServing: "",
     photoDataUrl: "",
     prepNotes: "",

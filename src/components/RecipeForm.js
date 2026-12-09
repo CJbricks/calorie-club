@@ -1,7 +1,8 @@
 /**
  * RecipeForm.js
  * Add/edit form for a recipe. Big tap targets, numeric keyboards for
- * quantities and times, and photo upload stored as a local data URL.
+ * quantities and times, optional cook time + oven temp below steps,
+ * and photo upload stored as a local data URL.
  */
 
 "use client";
@@ -9,6 +10,11 @@
 import { useState } from "react";
 import { COMMON_UNITS, RECIPE_CATEGORIES } from "@/lib/constants";
 import { normalizeCategories } from "@/lib/eaten";
+import {
+  formatCookTime,
+  formatOvenTemp,
+  normalizeOvenTempUnit,
+} from "@/lib/recipeMeta";
 
 function newId(prefix) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -20,6 +26,8 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
     categories: normalizeCategories(initial),
     tags: Array.isArray(initial.tags) ? initial.tags : [],
     sourceUrl: initial.sourceUrl || "",
+    ovenTemp: initial.ovenTemp ?? "",
+    ovenTempUnit: normalizeOvenTempUnit(initial.ovenTempUnit),
   });
   const [tagDraft, setTagDraft] = useState("");
   const [saving, setSaving] = useState(false);
@@ -96,7 +104,15 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
         isFavorite: Boolean(recipe.isFavorite),
         servings: Number(recipe.servings) || 1,
         prepMinutes: Number(recipe.prepMinutes) || 0,
-        cookMinutes: Number(recipe.cookMinutes) || 0,
+        cookMinutes:
+          recipe.cookMinutes === "" || recipe.cookMinutes == null
+            ? 0
+            : Number(recipe.cookMinutes) || 0,
+        ovenTemp:
+          recipe.ovenTemp === "" || recipe.ovenTemp == null
+            ? ""
+            : Number(recipe.ovenTemp),
+        ovenTempUnit: normalizeOvenTempUnit(recipe.ovenTempUnit),
         caloriesPerServing:
           recipe.caloriesPerServing === "" || recipe.caloriesPerServing == null
             ? ""
@@ -256,17 +272,6 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
             onChange={(e) => update("prepMinutes", e.target.value)}
           />
         </div>
-        <div className="field">
-          <label htmlFor="cook">Cook min</label>
-          <input
-            id="cook"
-            type="number"
-            inputMode="numeric"
-            min="0"
-            value={recipe.cookMinutes}
-            onChange={(e) => update("cookMinutes", e.target.value)}
-          />
-        </div>
       </div>
 
       <div className="field">
@@ -415,6 +420,79 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
       >
         Add step
       </button>
+
+      <h2 className="section-title" style={{ fontSize: "1.25rem" }}>
+        Cook time &amp; temp
+      </h2>
+      <p className="muted" style={{ marginTop: 0 }}>
+        Optional — leave blank for no-cook or no-oven recipes.
+      </p>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
+          gap: 12,
+          marginBottom: 8,
+        }}
+      >
+        <div className="field">
+          <label htmlFor="cook-time">Cook time (min)</label>
+          <input
+            id="cook-time"
+            type="number"
+            inputMode="numeric"
+            min="0"
+            value={recipe.cookMinutes ?? ""}
+            onChange={(e) => update("cookMinutes", e.target.value)}
+            placeholder="e.g. 45"
+          />
+          {formatCookTime(recipe.cookMinutes) ? (
+            <div className="muted" style={{ marginTop: 6, fontSize: "0.85rem" }}>
+              Shows as {formatCookTime(recipe.cookMinutes)}
+            </div>
+          ) : null}
+        </div>
+        <div className="field">
+          <label htmlFor="oven-temp">Oven temp</label>
+          <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
+            <input
+              id="oven-temp"
+              type="number"
+              inputMode="numeric"
+              min="0"
+              value={recipe.ovenTemp ?? ""}
+              onChange={(e) => update("ovenTemp", e.target.value)}
+              placeholder="optional"
+              style={{ flex: 1, minWidth: 0 }}
+            />
+            <div className="temp-unit-toggle" role="group" aria-label="Temperature unit">
+              <button
+                type="button"
+                className={`chip ${normalizeOvenTempUnit(recipe.ovenTempUnit) === "F" ? "active" : ""}`}
+                style={{ minHeight: 48, padding: "8px 12px" }}
+                onClick={() => update("ovenTempUnit", "F")}
+                aria-pressed={normalizeOvenTempUnit(recipe.ovenTempUnit) === "F"}
+              >
+                °F
+              </button>
+              <button
+                type="button"
+                className={`chip ${normalizeOvenTempUnit(recipe.ovenTempUnit) === "C" ? "active" : ""}`}
+                style={{ minHeight: 48, padding: "8px 12px" }}
+                onClick={() => update("ovenTempUnit", "C")}
+                aria-pressed={normalizeOvenTempUnit(recipe.ovenTempUnit) === "C"}
+              >
+                °C
+              </button>
+            </div>
+          </div>
+          {formatOvenTemp(recipe.ovenTemp, recipe.ovenTempUnit) ? (
+            <div className="muted" style={{ marginTop: 6, fontSize: "0.85rem" }}>
+              Shows as {formatOvenTemp(recipe.ovenTemp, recipe.ovenTempUnit)}
+            </div>
+          ) : null}
+        </div>
+      </div>
 
       <div className="field">
         <label htmlFor="prepNotes">Food prep notes</label>

@@ -19,6 +19,7 @@ import { useAppData } from "@/components/DataProvider";
 import { RECIPE_CATEGORIES } from "@/lib/constants";
 import { isFavorite } from "@/lib/favorites";
 import { madeSummary, normalizeCategories, timesEaten } from "@/lib/eaten";
+import { formatCookTime } from "@/lib/recipeMeta";
 
 export default function RecipeBookPage() {
   const { ready, recipes, eatenLog, toggleRecipeFavorite } = useAppData();
@@ -158,6 +159,9 @@ export default function RecipeBookPage() {
                           .map((id) => RECIPE_CATEGORIES.find((c) => c.id === id)?.label || id)
                           .join(" · ")}
                         {recipe.servings ? ` · ${recipe.servings} servings` : ""}
+                        {formatCookTime(recipe.cookMinutes)
+                          ? ` · ${formatCookTime(recipe.cookMinutes)}`
+                          : ""}
                         {timesEaten(eatenLog, recipe.id)
                           ? ` · ×${timesEaten(eatenLog, recipe.id)}`
                           : ""}

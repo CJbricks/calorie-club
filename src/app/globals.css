@@ -523,6 +523,12 @@ button {
   font-size: 0.85em;
 }
 
+.temp-unit-toggle {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));

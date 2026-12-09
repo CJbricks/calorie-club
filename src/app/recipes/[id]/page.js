@@ -23,6 +23,7 @@ import {
 } from "@/lib/eaten";
 import { isFavorite } from "@/lib/favorites";
 import { formatIngredientLine } from "@/lib/ingredients";
+import { formatCookTime, formatOvenTemp } from "@/lib/recipeMeta";
 
 export default function RecipeDetailPage() {
   const params = useParams();
@@ -94,8 +95,12 @@ export default function RecipeDetailPage() {
           .map((id) => RECIPE_CATEGORIES.find((c) => c.id === id)?.label || id)
           .join(" · ")}
         {recipe.servings ? ` · ${recipe.servings} servings` : ""}
-        {recipe.prepMinutes || recipe.cookMinutes
-          ? ` · ${recipe.prepMinutes || 0}m prep / ${recipe.cookMinutes || 0}m cook`
+        {recipe.prepMinutes ? ` · ${recipe.prepMinutes}m prep` : ""}
+        {formatCookTime(recipe.cookMinutes)
+          ? ` · ${formatCookTime(recipe.cookMinutes)} cook`
+          : ""}
+        {formatOvenTemp(recipe.ovenTemp, recipe.ovenTempUnit)
+          ? ` · ${formatOvenTemp(recipe.ovenTemp, recipe.ovenTempUnit)}`
           : ""}
         {recipe.caloriesPerServing ? ` · ${recipe.caloriesPerServing} cal/serving` : ""}
       </p>
