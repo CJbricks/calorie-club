@@ -36,6 +36,7 @@ create table if not exists public.recipes (
   categories jsonb not null default '[]'::jsonb,
   tags jsonb not null default '[]'::jsonb,
   source_url text not null default '',
+  source_name text not null default '',
   servings numeric,
   prep_minutes integer not null default 0,
   cook_minutes integer not null default 0,

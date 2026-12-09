@@ -57,11 +57,177 @@ button {
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
+  /* Room under content so sticky Add recipe / form bars don't cover last cards. */
   padding: 16px 16px calc(96px + var(--safe-bottom));
 }
 
-/* Home hero — chamonixhouse-style aspect banner:
-   1:1 on phones, 16:9 from ~750px up, capped near 90svh on ultrawide. */
+/* Site footer — cream / charcoal / accent; stacks on phones. Extra bottom
+   padding clears the sticky action button when scrolled to the end. */
+.site-footer {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 16px calc(100px + var(--safe-bottom));
+  border-top: 1px solid var(--border);
+  color: var(--charcoal);
+  background: var(--cream);
+}
+
+.site-footer-inner {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+}
+
+.site-footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.site-footer-logo-link {
+  display: inline-flex;
+  line-height: 0;
+}
+
+.site-footer-logo {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.site-footer-tagline {
+  margin: 4px 0 0;
+  font-family: var(--font-libre-bodoni), Georgia, serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+}
+
+.site-footer-credit {
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgba(46, 44, 44, 0.78);
+}
+
+.site-footer-credit a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.site-footer-icons {
+  display: flex;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.site-footer-icons a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--charcoal);
+  border: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.site-footer-icons a:hover,
+.site-footer-icons a:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+  outline: none;
+}
+
+.site-footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.site-footer-heading {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--charcoal);
+}
+
+.site-footer-links ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.site-footer-links a {
+  font-size: 0.95rem;
+  color: var(--charcoal);
+  text-decoration: none;
+}
+
+.site-footer-links a:hover,
+.site-footer-links a:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  outline: none;
+}
+
+.site-footer-copy {
+  margin: 28px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: rgba(46, 44, 44, 0.7);
+}
+
+.privacy-copy {
+  display: grid;
+  gap: 22px;
+  max-width: 40rem;
+}
+
+.privacy-copy section h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-libre-bodoni), Georgia, serif;
+  font-size: 1.35rem;
+  color: var(--charcoal);
+}
+
+.privacy-copy p,
+.privacy-copy li {
+  margin: 0 0 10px;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: rgba(46, 44, 44, 0.9);
+}
+
+.privacy-copy ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.privacy-copy a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (min-width: 720px) {
+  .site-footer-inner {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 40px;
+    align-items: start;
+  }
+}
+
+/* Home hero — chamonixhouse-style aspect banner + cream carousel bar.
+   Image area: 1:1 on phones, 16:9 from ~750px up, capped near 90svh. */
 .home-hero {
   position: relative;
   width: 100vw;
@@ -72,15 +238,37 @@ button {
   margin-bottom: 18px;
   overflow: hidden;
   border-radius: 0;
+  background: #faf3de;
+}
+
+.home-hero-carousel {
+  width: 100%;
+  gap: 0 !important;
+}
+
+.home-hero-media {
+  position: relative;
+  width: 100%;
   aspect-ratio: 1 / 1;
   max-height: 90svh;
+  overflow: hidden;
   background: linear-gradient(135deg, #2e2c2c 0%, #4a3f35 45%, #eb4622 160%);
 }
 
 @media (min-width: 750px) {
-  .home-hero {
+  .home-hero-media {
     aspect-ratio: 16 / 9;
   }
+}
+
+.home-hero-item-group {
+  height: 100%;
+}
+
+.home-hero-item {
+  position: relative;
+  height: 100%;
+  min-width: 100%;
 }
 
 .home-hero-image {
@@ -100,15 +288,73 @@ button {
 }
 
 .home-hero-copy {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 2;
-  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 16px 20px;
   text-align: center;
+  pointer-events: none;
+}
+
+.home-hero-bar {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  background: #faf3de;
+  color: var(--charcoal);
+}
+
+.home-hero-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: var(--charcoal);
+  cursor: pointer;
+}
+
+.home-hero-arrow:hover,
+.home-hero-arrow:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
+.home-hero-dots {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+}
+
+/* Indicators get home-hero-dots on each button (Chakra Indicators API). */
+.home-hero-bar [data-part="indicator"],
+.home-hero-bar .carousel__indicator {
+  width: 8px !important;
+  height: 8px !important;
+  min-width: 8px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #b7b0a0 !important;
+  cursor: pointer;
+}
+
+.home-hero-bar [data-part="indicator"][data-current],
+.home-hero-bar .carousel__indicator[data-current] {
+  background: #2e2c2c !important;
 }
 
 /* Hero brand title — same Mezzotint CF as the header wordmark.
@@ -133,7 +379,101 @@ button {
   font-size: clamp(0.9rem, 2.4vw, 1.05rem);
   font-weight: 600;
   max-width: 320px;
+  text-wrap: balance;
   text-shadow: 0 1px 2px rgba(46, 44, 44, 0.35);
+}
+
+/* Page heroes — same Chamonix full-bleed idea as home, but shorter so
+   controls stay near the top on phones (~4:3 / 16:6, max ~45svh). */
+.page-hero {
+  position: relative;
+  width: 100vw;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  margin-bottom: 16px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  max-height: 45svh;
+  background: linear-gradient(135deg, #2e2c2c 0%, #4a3f35 45%, #eb4622 160%);
+}
+
+@media (min-width: 750px) {
+  .page-hero {
+    aspect-ratio: 16 / 6;
+  }
+}
+
+.page-hero-image {
+  border-radius: 0;
+}
+
+.page-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(46, 44, 44, 0.34) 0%,
+    rgba(46, 44, 44, 0.55) 100%
+  );
+  pointer-events: none;
+}
+
+/* Avocado / pink photo needs a stronger dark scrim for cream type. */
+.page-hero--avocado .page-hero-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(46, 44, 44, 0.42) 0%,
+    rgba(46, 44, 44, 0.62) 100%
+  );
+}
+
+.page-hero-copy {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 20px;
+  text-align: center;
+}
+
+.page-hero-title {
+  margin: 0;
+  font-family: "mezzotint-cf", var(--font-libre-bodoni), Georgia, serif;
+  font-weight: 400;
+  font-style: normal;
+  color: #faf3de;
+  font-size: clamp(1.45rem, 4.8vw, 2.1rem);
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  text-shadow: 0 1px 3px rgba(46, 44, 44, 0.45);
+}
+
+.page-hero-subtitle {
+  margin: 8px 0 0;
+  color: rgba(250, 243, 222, 0.96);
+  font-family: var(--font-libre-franklin), Helvetica, sans-serif;
+  font-size: clamp(0.88rem, 2.3vw, 1.02rem);
+  font-weight: 600;
+  max-width: 340px;
+  text-wrap: balance;
+  text-shadow: 0 1px 2px rgba(46, 44, 44, 0.4);
+}
+
+/* Bare OG composition page — no app chrome chrome padding. */
+body:has([data-og-source="true"]) {
+  background: #111;
+}
+
+body:has([data-og-source="true"]) .app-shell,
+body:has([data-og-source="true"]) header,
+body:has([data-og-source="true"]) footer {
+  display: none;
 }
 
 .wordmark {
@@ -236,7 +576,8 @@ button {
   bottom: 0;
   z-index: 30;
   padding: 12px 16px calc(12px + var(--safe-bottom));
-  background: linear-gradient(180deg, rgba(250, 243, 222, 0) 0%, var(--cream) 28%, var(--cream) 100%);
+  /* Transparent wrapper only — no cream fade/bar over page content. */
+  background: transparent;
 }
 
 .sticky-action-inner {
@@ -587,6 +928,10 @@ button {
 @media (min-width: 768px) {
   .app-main {
     padding: 24px 24px 120px;
+  }
+
+  .site-footer {
+    padding: 36px 24px calc(112px + var(--safe-bottom));
   }
 
   .top-nav a {

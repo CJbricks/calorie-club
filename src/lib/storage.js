@@ -49,6 +49,7 @@ function migrateRecipe(recipe) {
     categories,
     tags,
     sourceUrl: recipe.sourceUrl || "",
+    sourceName: recipe.sourceName || "",
     // Older exports / samples without the flag stay unfavorited.
     isFavorite: Boolean(recipe.isFavorite),
   });
@@ -263,6 +264,7 @@ export function createEmptyRecipe() {
     categories: ["dinner"],
     tags: [],
     sourceUrl: "",
+    sourceName: "",
     servings: 4,
     prepMinutes: 0,
     cookMinutes: 0,

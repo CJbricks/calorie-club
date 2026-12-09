@@ -40,7 +40,7 @@ npm start     # serve the build
 |------|-------|---------|
 | **Recipe Book** | `/` | Saved recipes: categories, search, favorites, add/view/edit/cook |
 | **Meal Plan** | `/plan` | Week calendar (default) / month toggle; dinners + prep notes; shopping jump |
-| **Create Shopping List** | `/shopping` | Build a list from a date range of the plan |
+| **Shopping List** | `/shopping` | Build a list from a date range of the plan |
 
 Settings / backup live at `/settings` (linked from the footer), so the top bar stays at three items.
 

@@ -1,9 +1,11 @@
 # Supabase setup for Calorie Club family sharing
 
-The app keeps working in **local-only mode** until these env vars exist:
+The app keeps working in **local-only mode** until a public Supabase URL and key exist.
 
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+Accepted env names (Marketplace may set several of these):
+
+- URL: `NEXT_PUBLIC_SUPABASE_URL` (fallback: `SUPABASE_URL`)
+- Key: `NEXT_PUBLIC_SUPABASE_ANON_KEY` or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (fallback: `SUPABASE_ANON_KEY`)
 
 ## Easiest path: Vercel Marketplace → Supabase
 
@@ -17,7 +19,7 @@ Production URL: https://calorie-club-plum.vercel.app
 3. Go to the **Integrations** / **Marketplace** tab.
 4. Search for **Supabase** and click **Add** / **Install**.
 5. Choose **Create new Supabase project** (or connect an existing one).
-6. Approve linking so Vercel injects `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` into the project (Preview + Production).
+6. Approve linking so Vercel injects the Supabase URL + anon/publishable key into Preview + Production.
 7. Redeploy the latest production (or push any commit) so the new env vars are live.
 
 ### 2. Turn on email magic links
@@ -50,17 +52,15 @@ http://localhost:3000/**
 
 The `*` preview patterns cover Vercel preview deployments. Localhost is for development.
 
-### 4. Run the migration SQL
+### 4. Run the combined SQL (once)
 
 1. In Supabase, open **SQL → New query**.
-2. Paste the full contents of  
-   [`supabase/migrations/20261209_household_sharing.sql`](supabase/migrations/20261209_household_sharing.sql)
-3. Click **Run**.
-4. Also run  
-   [`supabase/migrations/20261209_recipe_oven_temp.sql`](supabase/migrations/20261209_recipe_oven_temp.sql)  
-   (adds oven temp columns; safe if the base migration already included them).
-5. Confirm tables exist under **Table Editor**:  
+2. Paste the full contents of [`supabase/setup_all.sql`](supabase/setup_all.sql).
+3. Click **Run**. Safe to re-run.
+4. Confirm tables exist under **Table Editor**:  
    `households`, `household_members`, `recipes`, `meal_entries`, `eaten_log`, `shopping_state`.
+
+Individual migration files under `supabase/migrations/` remain for reference; `setup_all.sql` is the one to paste.
 
 ### 5. Smoke-check in the app
 
@@ -77,7 +77,7 @@ In Vercel → Project → Settings → Environment Variables, set:
 | Name | Value |
 |------|--------|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase Project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase `anon` `public` key |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase `anon` / publishable key |
 
 Apply to Production and Preview, then redeploy.
 
@@ -88,6 +88,7 @@ Create `.env.local` (not committed):
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_KEY
+# or: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 ```
 
 Without those vars, `npm run dev` stays on the current IndexedDB-only behavior.

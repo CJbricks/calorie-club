@@ -13,6 +13,7 @@ import { useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { BottomSheet } from "@/components/BottomSheet";
 import { LoadingScreen } from "@/components/LoadingScreen";
+import { PageHero } from "@/components/PageHero";
 import { TonightCard, TonightSheet } from "@/components/TonightPicker";
 import { useAppData } from "@/components/DataProvider";
 import { MEAL_SLOTS } from "@/lib/constants";
@@ -95,15 +96,18 @@ export default function MealPlanPage() {
 
   return (
     <AppShell>
+      <PageHero
+        title="Meal Plan"
+        subtitle="The week ahead, one dinner at a time."
+        imageSrc="/carousel-blurry.jpg"
+        imageAlt="Blurry supermarket interior with bright lights and shelves"
+        objectPosition="50% 45%"
+        priority
+      />
+
       <TonightCard onOpen={() => setTonightOpen(true)} />
 
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
-        <div>
-          <h1 className="section-title">Meal Plan</h1>
-          <p className="muted" style={{ marginTop: 0 }}>
-            Tap a day to plan meals.
-          </p>
-        </div>
+      <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "flex-start", gap: 8, marginBottom: 4 }}>
         <div className="chip-row">
           <button
             type="button"

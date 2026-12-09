@@ -124,7 +124,7 @@ export default function RecipeDetailPage() {
             rel="noopener noreferrer"
             style={{ color: "var(--accent)", textDecoration: "underline" }}
           >
-            Open original recipe link
+            Source{recipe.sourceName ? `: ${recipe.sourceName}` : ""}
           </a>
         </p>
       ) : null}

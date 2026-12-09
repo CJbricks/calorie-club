@@ -11,6 +11,7 @@ import { useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { useAuth } from "@/components/AuthProvider";
+import { PageHero } from "@/components/PageHero";
 import { useAppData } from "@/components/DataProvider";
 import {
   buildInviteUrl,
@@ -147,8 +148,14 @@ export default function SettingsPage() {
 
   return (
     <AppShell>
-      <h1 className="section-title">Settings</h1>
-      <p className="muted">Back up your recipes and meal plan, or clear the sample data.</p>
+      <PageHero
+        title="Settings"
+        subtitle="Your kitchen, your way."
+        imageSrc="/hero-kitchen.jpg"
+        imageAlt="A man and woman cooking together at a gas range in a warm kitchen"
+        objectPosition="38% 45%"
+        priority
+      />
 
       {status ? (
         <p className="card" style={{ padding: 12 }} role="status">
@@ -319,25 +326,39 @@ export default function SettingsPage() {
             : "Calorie Club keeps recipes, meal plans, and shopping lists on this device until family sharing is connected."}
         </p>
         <p className="muted" style={{ fontSize: "0.85rem" }}>
-          Hero photo by{" "}
-          <a
-            href="https://unsplash.com/@soroushkarimi"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "var(--accent)", textDecoration: "underline" }}
-          >
+          Photos by{" "}
+          <a href="https://unsplash.com/@soroushkarimi" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", textDecoration: "underline" }}>
             Soroush Karimi
           </a>
-          ; share image by{" "}
-          <a
-            href="https://unsplash.com/@beccatapert"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "var(--accent)", textDecoration: "underline" }}
-          >
+          ,{" "}
+          <a href="https://unsplash.com/@thoughtcatalog" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", textDecoration: "underline" }}>
+            Thought Catalog
+          </a>
+          ,{" "}
+          <a href="https://unsplash.com/@brittaniburns" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", textDecoration: "underline" }}>
+            Brittani Burns
+          </a>
+          ,{" "}
+          <a href="https://unsplash.com/@rapdelarea" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", textDecoration: "underline" }}>
+            Rap Dela Rea
+          </a>
+          ,{" "}
+          <a href="https://unsplash.com/@ozym" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", textDecoration: "underline" }}>
+            Osmany M Leyva Aldana
+          </a>
+          ,{" "}
+          <a href="https://unsplash.com/@fikrirasyid" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", textDecoration: "underline" }}>
+            Fikri Rasyid
+          </a>
+          , and{" "}
+          <a href="https://unsplash.com/@beccatapert" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", textDecoration: "underline" }}>
             Becca Tapert
           </a>{" "}
-          on Unsplash.
+          on Unsplash. Full credits are on the{" "}
+          <Link href="/privacy" style={{ color: "var(--accent)", textDecoration: "underline" }}>
+            Privacy Policy
+          </Link>
+          .
         </p>
       </section>
 
