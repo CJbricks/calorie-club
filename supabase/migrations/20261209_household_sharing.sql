@@ -136,11 +136,11 @@ alter table public.meal_entries enable row level security;
 alter table public.eaten_log enable row level security;
 alter table public.shopping_state enable row level security;
 
--- Households: members can read; authenticated users can create; owners update
+-- Households: creators or members can read; authenticated users can create; owners update
 drop policy if exists households_select on public.households;
 create policy households_select on public.households
   for select to authenticated
-  using (public.is_household_member(id));
+  using (created_by = auth.uid() or public.is_household_member(id));
 
 drop policy if exists households_insert on public.households;
 create policy households_insert on public.households
@@ -218,3 +218,124 @@ $$;
 
 revoke all on function public.find_household_by_invite(text) from public;
 grant execute on function public.find_household_by_invite(text) to authenticated;
+
+-- Atomic create: return existing membership household, reclaim orphan created_by
+-- rows, or insert household + owner membership under a per-user advisory lock.
+create or replace function public.create_household(p_name text default 'Our kitchen')
+returns table (
+  id uuid,
+  name text,
+  invite_code text,
+  created_at timestamptz
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  uid uuid := auth.uid();
+  user_email text;
+  display text;
+  existing_id uuid;
+  new_id uuid;
+  code text;
+  alphabet text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  suffix text;
+  i int;
+  attempt int;
+begin
+  if uid is null then
+    raise exception 'Not authenticated';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(uid::text, 0));
+
+  select m.household_id into existing_id
+  from public.household_members m
+  where m.user_id = uid
+  limit 1;
+
+  if existing_id is not null then
+    return query
+      select h.id, h.name, h.invite_code, h.created_at
+      from public.households h
+      where h.id = existing_id;
+    return;
+  end if;
+
+  select h.id into existing_id
+  from public.households h
+  where h.created_by = uid
+  order by h.created_at asc
+  limit 1;
+
+  select u.email into user_email
+  from auth.users u
+  where u.id = uid;
+
+  display := coalesce(nullif(split_part(coalesce(user_email, ''), '@', 1), ''), 'Family');
+
+  if existing_id is not null then
+    insert into public.household_members (
+      household_id, user_id, email, display_name, role
+    )
+    values (
+      existing_id,
+      uid,
+      coalesce(user_email, ''),
+      display,
+      'owner'
+    )
+    on conflict do nothing;
+
+    return query
+      select h.id, h.name, h.invite_code, h.created_at
+      from public.households h
+      where h.id = existing_id;
+    return;
+  end if;
+
+  for attempt in 1..8 loop
+    suffix := '';
+    for i in 1..4 loop
+      suffix := suffix || substr(alphabet, 1 + (get_byte(gen_random_bytes(1), 0) % length(alphabet)), 1);
+    end loop;
+    code := 'KITCHEN-' || suffix;
+
+    begin
+      insert into public.households (name, invite_code, created_by)
+      values (
+        coalesce(nullif(trim(p_name), ''), 'Our kitchen'),
+        code,
+        uid
+      )
+      returning households.id into new_id;
+      exit;
+    exception
+      when unique_violation then
+        if attempt = 8 then
+          raise;
+        end if;
+    end;
+  end loop;
+
+  insert into public.household_members (
+    household_id, user_id, email, display_name, role
+  )
+  values (
+    new_id,
+    uid,
+    coalesce(user_email, ''),
+    display,
+    'owner'
+  );
+
+  return query
+    select h.id, h.name, h.invite_code, h.created_at
+    from public.households h
+    where h.id = new_id;
+end;
+$$;
+
+revoke all on function public.create_household(text) from public;
+grant execute on function public.create_household(text) to authenticated;

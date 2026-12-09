@@ -62,6 +62,10 @@ The `*` preview patterns cover Vercel preview deployments. Localhost is for deve
 
 Individual migration files under `supabase/migrations/` remain for reference; `setup_all.sql` is the one to paste.
 
+If the project already ran an older `setup_all.sql`, also run
+[`supabase/migrations/20261209_create_household_rpc.sql`](supabase/migrations/20261209_create_household_rpc.sql)
+so household create is atomic (and `households_select` matches the live policy).
+
 ### 5. Smoke-check in the app
 
 1. Open production (or a preview that has the env vars).
