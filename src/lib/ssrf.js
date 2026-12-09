@@ -145,7 +145,12 @@ export async function fetchPublicUrl(input, options = {}) {
       continue;
     }
 
-    if (response.status === 401 || response.status === 403 || response.status === 451) {
+    if (
+      response.status === 401 ||
+      response.status === 402 ||
+      response.status === 403 ||
+      response.status === 451
+    ) {
       throw new Error("That site blocked us from reading the recipe. Try another link, or type it in.");
     }
     if (!response.ok) {
