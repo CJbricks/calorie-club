@@ -128,7 +128,11 @@ export default function SettingsPage() {
           <a href="https://unsplash.com/@beccatapert" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", textDecoration: "underline" }}>
             Becca Tapert
           </a>{" "}
-          on Unsplash.
+          on Unsplash. Full credits are on the{" "}
+          <Link href="/privacy" style={{ color: "var(--accent)", textDecoration: "underline" }}>
+            Privacy Policy
+          </Link>
+          .
         </p>
       </section>
 
