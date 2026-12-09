@@ -7,8 +7,10 @@
 
 import dns from "node:dns/promises";
 import net from "node:net";
+import { SITE_URL } from "@/lib/siteUrl";
 
 const BLOCKED_HOSTS = new Set(["localhost", "metadata.google.internal"]);
+const DEFAULT_USER_AGENT = `Mozilla/5.0 (compatible; CalorieClubBot/1.0; +${SITE_URL})`;
 
 function ipv4ToInt(ip) {
   return ip.split(".").reduce((acc, part) => (acc << 8) + Number(part), 0) >>> 0;
@@ -108,7 +110,7 @@ export async function fetchPublicUrl(input, options = {}) {
     timeoutMs = 10000,
     maxBytes = 2_500_000,
     maxRedirects = 5,
-    userAgent = "Mozilla/5.0 (compatible; CalorieClubBot/1.0; +https://calorie-club-plum.vercel.app)",
+    userAgent = DEFAULT_USER_AGENT,
   } = options;
 
   let current = assertSafeHttpUrl(input);

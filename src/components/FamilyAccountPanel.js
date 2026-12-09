@@ -17,6 +17,7 @@ import {
 } from "@/lib/household";
 import { rotateInviteCode } from "@/lib/householdApi";
 import { buildSmsUrl, copyText, shareText } from "@/lib/share";
+import { resolveSiteUrl } from "@/lib/siteUrl";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function FamilyAccountPanel({ initialStatus = "" }) {
@@ -48,10 +49,7 @@ export function FamilyAccountPanel({ initialStatus = "" }) {
   const [busyAuth, setBusyAuth] = useState(false);
 
   const inviteCode = household?.inviteCode || "";
-  const inviteUrl =
-    inviteCode && typeof window !== "undefined"
-      ? buildInviteUrl(inviteCode, window.location.origin)
-      : "";
+  const inviteUrl = inviteCode ? buildInviteUrl(inviteCode, resolveSiteUrl()) : "";
 
   async function shareInvite() {
     if (!inviteCode || !inviteUrl) return;
@@ -120,7 +118,9 @@ export function FamilyAccountPanel({ initialStatus = "" }) {
     try {
       await signInWithMagicLink(email, { next: "/account" });
       setSent(true);
-      setStatus("Check your email for a magic link. Open it on this phone.");
+      setStatus(
+        "Check your email for a sign-in link. Open it on this phone, in this same browser.",
+      );
     } catch (err) {
       setStatus(err?.message || "Could not send the link.");
     } finally {
@@ -150,13 +150,14 @@ export function FamilyAccountPanel({ initialStatus = "" }) {
         <div className="card" style={{ padding: 16 }}>
           <p style={{ marginTop: 0 }}>
             Create an account or sign in with email so you can share recipes with
-            your family. We{"\u2019"}ll send a magic link — no password.
+            your family. We{"\u2019"}ll send a sign-in link — no password. Open that
+            link on this phone, in this same browser.
           </p>
           {sent ? (
             <>
               <p>
-                Link sent to <strong>{email.trim()}</strong>. Tap it in your mail
-                app to finish signing in.
+                Link sent to <strong>{email.trim()}</strong>. Open it on this phone,
+                in this same browser, to finish signing in.
               </p>
               <button
                 type="button"
@@ -185,7 +186,7 @@ export function FamilyAccountPanel({ initialStatus = "" }) {
                 />
               </div>
               <button type="submit" className="btn btn-accent btn-block" disabled={busyAuth}>
-                {busyAuth ? "Sending…" : "Email me a magic link"}
+                {busyAuth ? "Sending…" : "Email me a sign-in link"}
               </button>
             </form>
           )}

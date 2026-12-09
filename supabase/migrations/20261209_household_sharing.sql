@@ -217,6 +217,7 @@ as $$
 $$;
 
 revoke all on function public.find_household_by_invite(text) from public;
+revoke execute on function public.find_household_by_invite(text) from anon;
 grant execute on function public.find_household_by_invite(text) to authenticated;
 
 -- Atomic create: return existing membership household, reclaim orphan created_by

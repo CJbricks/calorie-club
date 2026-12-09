@@ -63,7 +63,9 @@ function AuthForm() {
     try {
       await signInWithMagicLink(email, { next: nextPath });
       setSent(true);
-      setStatus("Check your email for a magic link. Open it on this phone.");
+      setStatus(
+        "Check your email for a sign-in link. Open it on this phone, in this same browser.",
+      );
     } catch (err) {
       setStatus(err?.message || "Could not send the link.");
     } finally {
@@ -79,7 +81,8 @@ function AuthForm() {
           Sign in to share
         </h1>
         <p className="muted" style={{ marginTop: 0 }}>
-          One household, two phones. We’ll email you a magic link — no password.
+          One household, two phones. We{"\u2019"}ll email you a sign-in link — no
+          password. Open that link on this phone, in this same browser.
         </p>
       </section>
 
@@ -92,8 +95,8 @@ function AuthForm() {
       {sent ? (
         <div className="card" style={{ padding: 16 }}>
           <p style={{ marginTop: 0 }}>
-            Link sent to <strong>{email.trim()}</strong>. Tap it in your mail app
-            to finish signing in.
+            Link sent to <strong>{email.trim()}</strong>. Open it on this phone, in
+            this same browser, to finish signing in.
           </p>
           <button type="button" className="btn btn-ghost btn-block" onClick={() => setSent(false)}>
             Use a different email
@@ -115,7 +118,7 @@ function AuthForm() {
             />
           </div>
           <button type="submit" className="btn btn-accent btn-block" disabled={busy}>
-            {busy ? "Sending…" : "Email me a magic link"}
+            {busy ? "Sending…" : "Email me a sign-in link"}
           </button>
         </form>
       )}

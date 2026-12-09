@@ -62,8 +62,9 @@ export default function InvitePage() {
       <AppShell>
         <h1 className="section-title">Join the family kitchen</h1>
         <p className="muted">
-          Sign in with a magic link, then we’ll add you to household code{" "}
-          <strong>{code}</strong>.
+          Sign in first, then we{"\u2019"}ll add you with invite code{" "}
+          <strong>{code}</strong>. Use the sign-in link on this phone, in this
+          same browser.
         </p>
         <Link
           href={`/auth?next=${encodeURIComponent(`/invite/${code}`)}`}

@@ -8,6 +8,7 @@
 
 import { Libre_Bodoni, Libre_Franklin } from "next/font/google";
 import { Providers } from "@/components/providers";
+import { resolveSiteUrl } from "@/lib/siteUrl";
 import "./globals.css";
 
 const libreBodoni = Libre_Bodoni({
@@ -24,18 +25,10 @@ const libreFranklin = Libre_Franklin({
   display: "swap",
 });
 
-function resolveMetadataBase() {
-  const production = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (production) return new URL(`https://${production}`);
-  const preview = process.env.VERCEL_URL;
-  if (preview) return new URL(`https://${preview}`);
-  return new URL("http://localhost:3000");
-}
-
 const siteDescription = "A meal planner for busy families.";
 
 export const metadata = {
-  metadataBase: resolveMetadataBase(),
+  metadataBase: new URL(resolveSiteUrl()),
   title: "Calorie Club",
   description: siteDescription,
   applicationName: "Calorie Club",

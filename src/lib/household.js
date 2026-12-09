@@ -4,6 +4,8 @@
  * unit tests stay fast and RLS-independent.
  */
 
+import { resolveSiteUrl } from "@/lib/siteUrl";
+
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 /** Build a short human-friendly invite code like KITCHEN-AB12. */
@@ -23,10 +25,10 @@ export function normalizeInviteCode(code) {
     .replace(/\s+/g, "");
 }
 
-/** Absolute invite URL for a code. */
+/** Absolute invite URL for a code. Defaults to the canonical site origin. */
 export function buildInviteUrl(code, origin) {
   const normalized = normalizeInviteCode(code);
-  const base = String(origin || "").replace(/\/$/, "");
+  const base = String(origin || resolveSiteUrl() || "").replace(/\/$/, "");
   return `${base}/invite/${encodeURIComponent(normalized)}`;
 }
 

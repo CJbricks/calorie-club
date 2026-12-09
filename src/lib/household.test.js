@@ -21,8 +21,8 @@ describe("invite helpers", () => {
   });
 
   it("builds invite URLs and share text", () => {
-    const url = buildInviteUrl("kitchen-zz99", "https://calorie-club-plum.vercel.app");
-    expect(url).toBe("https://calorie-club-plum.vercel.app/invite/KITCHEN-ZZ99");
+    const url = buildInviteUrl("kitchen-zz99", "https://calorieclub.app");
+    expect(url).toBe("https://calorieclub.app/invite/KITCHEN-ZZ99");
     const text = formatInviteShareText({
       householdName: "Bricks kitchen",
       inviteUrl: url,
@@ -31,6 +31,12 @@ describe("invite helpers", () => {
     expect(text).toContain("Bricks kitchen");
     expect(text).toContain(url);
     expect(text).toContain("KITCHEN-ZZ99");
+  });
+
+  it("defaults invite URLs to the canonical site origin", () => {
+    const url = buildInviteUrl("kitchen-aa11");
+    expect(url).toMatch(/\/invite\/KITCHEN-AA11$/);
+    expect(url.startsWith("http")).toBe(true);
   });
 });
 
