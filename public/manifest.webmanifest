@@ -7,6 +7,16 @@
   "background_color": "#FAF3DE",
   "theme_color": "#FAF3DE",
   "orientation": "portrait-primary",
+  "share_target": {
+    "action": "/recipes/new",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "url": "url",
+      "title": "title",
+      "text": "text"
+    }
+  },
   "icons": [
     {
       "src": "/icons/icon-192.png",

@@ -69,21 +69,31 @@ export function AppShell({ children, title }) {
       >
         <p className="muted" style={{ margin: 0, fontSize: "0.72rem", letterSpacing: "0.02em" }}>
           Photos by{" "}
-          <a
-            href="https://unsplash.com/@soroushkarimi"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "inherit", textDecoration: "underline" }}
-          >
+          <a href="https://unsplash.com/@soroushkarimi" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>
             Soroush Karimi
           </a>
-          {" & "}
-          <a
-            href="https://unsplash.com/@beccatapert"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "inherit", textDecoration: "underline" }}
-          >
+          {", "}
+          <a href="https://unsplash.com/@thoughtcatalog" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>
+            Thought Catalog
+          </a>
+          {", "}
+          <a href="https://unsplash.com/@brittaniburns" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>
+            Brittani Burns
+          </a>
+          {", "}
+          <a href="https://unsplash.com/@rapdelarea" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>
+            Rap Dela Rea
+          </a>
+          {", "}
+          <a href="https://unsplash.com/@ozym" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>
+            Osmany M Leyva Aldana
+          </a>
+          {", "}
+          <a href="https://unsplash.com/@fikrirasyid" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>
+            Fikri Rasyid
+          </a>
+          {", & "}
+          <a href="https://unsplash.com/@beccatapert" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>
             Becca Tapert
           </a>{" "}
           on Unsplash

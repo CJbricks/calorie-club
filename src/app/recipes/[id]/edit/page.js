@@ -9,6 +9,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { AppShell } from "@/components/AppShell";
 import { LoadingScreen } from "@/components/LoadingScreen";
+import { PageHero } from "@/components/PageHero";
 import { RecipeForm } from "@/components/RecipeForm";
 import { useAppData } from "@/components/DataProvider";
 
@@ -32,7 +33,13 @@ export default function EditRecipePage() {
 
   return (
     <AppShell>
-      <h1 className="section-title">Edit recipe</h1>
+      <PageHero
+        title="Edit recipe"
+        subtitle="Tweak and save when it looks right."
+        imageSrc="/hero-kitchen.jpg"
+        imageAlt="A man and woman cooking together at a gas range in a warm kitchen"
+        objectPosition="38% 45%"
+      />
       <RecipeForm
         initial={structuredClone(recipe)}
         submitLabel="Save changes"

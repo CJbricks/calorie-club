@@ -53,7 +53,7 @@ export default function RecipeBookPage() {
 
       <h1 className="section-title">Recipe Book</h1>
       <p className="muted" style={{ marginTop: 0, marginBottom: 16 }}>
-        Your saved recipes — search, open, or add a new one.
+        Everything we love to make.
       </p>
 
       <div

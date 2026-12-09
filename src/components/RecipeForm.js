@@ -26,6 +26,7 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
     categories: normalizeCategories(initial),
     tags: Array.isArray(initial.tags) ? initial.tags : [],
     sourceUrl: initial.sourceUrl || "",
+    sourceName: initial.sourceName || "",
     ovenTemp: initial.ovenTemp ?? "",
     ovenTempUnit: normalizeOvenTempUnit(initial.ovenTempUnit),
   });
@@ -101,6 +102,7 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
         categories,
         tags: (recipe.tags || []).map((t) => String(t).trim()).filter(Boolean),
         sourceUrl: String(recipe.sourceUrl || "").trim(),
+        sourceName: String(recipe.sourceName || "").trim(),
         isFavorite: Boolean(recipe.isFavorite),
         servings: Number(recipe.servings) || 1,
         prepMinutes: Number(recipe.prepMinutes) || 0,
