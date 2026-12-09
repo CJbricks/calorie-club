@@ -106,7 +106,7 @@ export async function assertPublicHostname(hostname) {
 export async function fetchPublicUrl(input, options = {}) {
   const {
     timeoutMs = 10000,
-    maxBytes = 1_500_000,
+    maxBytes = 2_500_000,
     maxRedirects = 5,
     userAgent = "Mozilla/5.0 (compatible; CalorieClubBot/1.0; +https://calorie-club-plum.vercel.app)",
   } = options;

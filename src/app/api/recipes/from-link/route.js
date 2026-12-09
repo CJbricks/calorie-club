@@ -23,7 +23,7 @@ export async function POST(request) {
   }
 
   try {
-    const page = await fetchPublicUrl(url, { timeoutMs: 10000, maxBytes: 1_500_000 });
+    const page = await fetchPublicUrl(url, { timeoutMs: 10000, maxBytes: 2_500_000 });
     if (!/html|xml|text\/plain/i.test(page.contentType) && page.contentType) {
       // Still try — some CDNs omit/mangle content-type.
     }
