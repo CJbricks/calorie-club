@@ -12,8 +12,9 @@ also widens cleanly on tablet and desktop.
 - Next.js App Router + React 19
 - Chakra UI v3 (`createSystem`) for theming
 - Vitest for unit tests
-- Local IndexedDB storage (swap-ready for a cloud DB later)
-- Deploys on Vercel with **no env vars required**
+- Local IndexedDB storage (always available)
+- Optional family sharing via Supabase (magic-link auth + household sync)
+- Deploys on Vercel with **no env vars required** (local-only until Supabase is linked)
 
 ## Run locally
 
@@ -52,6 +53,7 @@ Settings / backup live at `/settings` (linked from the footer), so the top bar s
 - **Meal plan** — breakfast / lunch / dinner / snack. Thumb-friendly day sheet.
 - **Shopping list** — combine/scale ingredients, store sections, Save to Phone (Web Share), Text List (`sms:`), Copy, Download .txt, save in app.
 - **Data** — IndexedDB via `src/lib/storage.js`. Export / import JSON. Sample recipes on first run.
+- **Family sharing** — optional Supabase household sync (see `SUPABASE_SETUP.md`). Without env vars the app stays local-only.
 - **PWA** — manifest + icons for Add to Home Screen.
 
 ### Folder map

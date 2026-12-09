@@ -1,0 +1,100 @@
+/**
+ * cloudMap.test.js
+ * Round-trip mapping between IndexedDB app shapes and Supabase rows.
+ */
+
+import { describe, expect, it } from "vitest";
+import {
+  cloudHouseholdHasData,
+  cloudRowsToAppRoot,
+  recipeToRow,
+  rowToRecipe,
+  shoppingToRow,
+  rowToShopping,
+  mealEntryToRow,
+  rowToMealEntry,
+  eatenToRow,
+  rowToEaten,
+} from "@/lib/cloudMap";
+
+describe("recipe mapping", () => {
+  it("round-trips favorites and samples", () => {
+    const recipe = {
+      id: "r1",
+      title: "Tacos",
+      categories: ["dinner", "quick"],
+      tags: ["weeknight"],
+      sourceUrl: "https://example.com",
+      servings: 4,
+      prepMinutes: 10,
+      cookMinutes: 20,
+      caloriesPerServing: 500,
+      photoDataUrl: "",
+      prepNotes: "Chop ahead",
+      ingredients: [{ id: "i1", item: "tortillas", quantity: 8, unit: "", note: "" }],
+      steps: [{ id: "s1", text: "Warm tortillas" }],
+      isFavorite: true,
+      isSample: false,
+      createdAt: "2026-12-01T00:00:00.000Z",
+      updatedAt: "2026-12-02T00:00:00.000Z",
+    };
+    const row = recipeToRow(recipe, "hh-1");
+    expect(row.household_id).toBe("hh-1");
+    expect(row.is_favorite).toBe(true);
+    expect(row.is_sample).toBe(false);
+    expect(row.source_url).toBe("https://example.com");
+
+    const back = rowToRecipe(row);
+    expect(back.title).toBe("Tacos");
+    expect(back.isFavorite).toBe(true);
+    expect(back.categories).toEqual(["dinner", "quick"]);
+    expect(back.sourceUrl).toBe("https://example.com");
+  });
+});
+
+describe("plan / eaten / shopping mapping", () => {
+  it("round-trips meal entries and eaten log", () => {
+    const meal = {
+      id: "m1",
+      recipeId: "r1",
+      date: "2026-12-09",
+      mealSlot: "dinner",
+      servings: 4,
+      notes: "",
+    };
+    expect(rowToMealEntry(mealEntryToRow(meal, "hh"))).toMatchObject(meal);
+
+    const eaten = {
+      id: "e1",
+      recipeId: "r1",
+      date: "2026-12-08",
+      mealSlot: "dinner",
+      source: "manual",
+    };
+    expect(rowToEaten(eatenToRow(eaten, "hh"))).toMatchObject(eaten);
+  });
+
+  it("round-trips shopping state including suppressPlanItems", () => {
+    const shopping = {
+      checkedKeys: ["a"],
+      manualItems: [{ id: "m", item: "milk" }],
+      sectionOverrides: { milk: "dairy" },
+      rangeStart: "2026-12-08",
+      rangeEnd: "2026-12-14",
+      savedLists: [],
+      suppressPlanItems: true,
+    };
+    const back = rowToShopping(shoppingToRow(shopping, "hh"));
+    expect(back).toEqual(shopping);
+  });
+});
+
+describe("cloud document assembly", () => {
+  it("builds an empty app root and detects data", () => {
+    const empty = cloudRowsToAppRoot();
+    expect(empty.recipes).toEqual([]);
+    expect(empty.shopping.suppressPlanItems).toBe(false);
+    expect(cloudHouseholdHasData(empty)).toBe(false);
+    expect(cloudHouseholdHasData({ recipes: [{ id: "r" }] })).toBe(true);
+  });
+});

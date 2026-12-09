@@ -1,0 +1,90 @@
+# Supabase setup for Calorie Club family sharing
+
+The app keeps working in **local-only mode** until these env vars exist:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+## Easiest path: Vercel Marketplace → Supabase
+
+Project: **calorie-club** on team **CJ Christian's projects**  
+Production URL: https://calorie-club-plum.vercel.app
+
+### 1. Add Supabase from Vercel
+
+1. Open the [Vercel dashboard](https://vercel.com/dashboard) and select team **CJ Christian's projects**.
+2. Open project **calorie-club**.
+3. Go to the **Integrations** / **Marketplace** tab.
+4. Search for **Supabase** and click **Add** / **Install**.
+5. Choose **Create new Supabase project** (or connect an existing one).
+6. Approve linking so Vercel injects `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` into the project (Preview + Production).
+7. Redeploy the latest production (or push any commit) so the new env vars are live.
+
+### 2. Turn on email magic links
+
+1. Open the linked project in the [Supabase dashboard](https://supabase.com/dashboard).
+2. Go to **Authentication → Providers → Email**.
+3. Enable **Email** and turn on **Magic link** (passwordless).
+4. Disable password sign-up if you want magic-link only (recommended).
+
+### 3. Add redirect URLs
+
+In Supabase: **Authentication → URL Configuration**
+
+**Site URL**
+
+```text
+https://calorie-club-plum.vercel.app
+```
+
+**Redirect URLs** (add all of these)
+
+```text
+https://calorie-club-plum.vercel.app/auth/callback
+https://calorie-club-plum.vercel.app/**
+https://*-cj-christians-projects.vercel.app/auth/callback
+https://*-cj-christians-projects.vercel.app/**
+http://localhost:3000/auth/callback
+http://localhost:3000/**
+```
+
+The `*` preview patterns cover Vercel preview deployments. Localhost is for development.
+
+### 4. Run the migration SQL
+
+1. In Supabase, open **SQL → New query**.
+2. Paste the full contents of  
+   [`supabase/migrations/20261209_household_sharing.sql`](supabase/migrations/20261209_household_sharing.sql)
+3. Click **Run**.
+4. Confirm tables exist under **Table Editor**:  
+   `households`, `household_members`, `recipes`, `meal_entries`, `eaten_log`, `shopping_state`.
+
+### 5. Smoke-check in the app
+
+1. Open production (or a preview that has the env vars).
+2. Go to **Settings → Family** (or **Sign in**).
+3. Enter an email → open the magic link on the phone.
+4. First sign-in creates a household. Share the invite link/code with your partner.
+5. On first sign-in, if the phone already has recipes in IndexedDB, accept the **upload local data** prompt once.
+
+## Manual env vars (if not using Marketplace)
+
+In Vercel → Project → Settings → Environment Variables, set:
+
+| Name | Value |
+|------|--------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase `anon` `public` key |
+
+Apply to Production and Preview, then redeploy.
+
+## Local development
+
+Create `.env.local` (not committed):
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_KEY
+```
+
+Without those vars, `npm run dev` stays on the current IndexedDB-only behavior.
