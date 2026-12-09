@@ -6,6 +6,7 @@
 
 import { DATA_VERSION } from "@/lib/constants";
 import { normalizeCategories } from "@/lib/eaten";
+import { isSampleRecipe } from "@/lib/seed";
 
 function emptyShopping() {
   return {
@@ -55,7 +56,7 @@ export function recipeToRow(recipe, householdId) {
     ingredients: Array.isArray(recipe.ingredients) ? recipe.ingredients : [],
     steps: Array.isArray(recipe.steps) ? recipe.steps : [],
     is_favorite: Boolean(recipe.isFavorite),
-    is_sample: Boolean(recipe.isSample),
+    is_sample: isSampleRecipe(recipe),
     created_at: recipe.createdAt || new Date().toISOString(),
     updated_at: recipe.updatedAt || new Date().toISOString(),
   };
@@ -65,7 +66,7 @@ export function recipeToRow(recipe, householdId) {
 export function rowToRecipe(row) {
   if (!row) return null;
   const ovenTempRaw = normalizeOvenTemp(row.oven_temp);
-  return {
+  const mapped = {
     id: row.id,
     title: row.title || "",
     categories: normalizeCategories({ categories: row.categories }),
@@ -86,6 +87,11 @@ export function rowToRecipe(row) {
     isSample: Boolean(row.is_sample),
     createdAt: row.created_at || "",
     updatedAt: row.updated_at || "",
+  };
+  return {
+    ...mapped,
+    // Known starter ids stay marked even if an older row lacked is_sample.
+    isSample: isSampleRecipe(mapped),
   };
 }
 

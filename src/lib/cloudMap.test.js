@@ -18,6 +18,34 @@ import {
 } from "@/lib/cloudMap";
 
 describe("recipe mapping", () => {
+  it("marks known starter recipe ids as samples even when the row flag is false", () => {
+    const row = {
+      id: "sample-overnight-oats",
+      title: "Berry Overnight Oats",
+      categories: ["breakfast"],
+      tags: [],
+      source_url: "",
+      source_name: "",
+      servings: 2,
+      prep_minutes: 10,
+      cook_minutes: 0,
+      oven_temp: "",
+      oven_temp_unit: "F",
+      calories_per_serving: "",
+      photo_data_url: "",
+      prep_notes: "",
+      ingredients: [],
+      steps: [],
+      is_favorite: false,
+      is_sample: false,
+      created_at: "2026-12-01T00:00:00.000Z",
+      updated_at: "2026-12-01T00:00:00.000Z",
+    };
+    const recipe = rowToRecipe(row);
+    expect(recipe.isSample).toBe(true);
+    expect(recipeToRow(recipe, "hh-1").is_sample).toBe(true);
+  });
+
   it("round-trips favorites and samples", () => {
     const recipe = {
       id: "r1",

@@ -9,7 +9,12 @@
 import { DATA_VERSION } from "@/lib/constants";
 import { normalizeCategories } from "@/lib/eaten";
 import { withRecipeMetaDefaults } from "@/lib/recipeMeta";
-import { createSampleMealEntries, createSampleRecipes } from "@/lib/seed";
+import {
+  createSampleMealEntries,
+  createSampleRecipes,
+  isSampleRecipe,
+} from "@/lib/seed";
+import { clearCurrentShoppingList } from "@/lib/shopping";
 
 const DB_NAME = "calorie-club";
 const DB_VERSION = 1;
@@ -52,6 +57,8 @@ function migrateRecipe(recipe) {
     sourceName: recipe.sourceName || "",
     // Older exports / samples without the flag stay unfavorited.
     isFavorite: Boolean(recipe.isFavorite),
+    // Backfill starter recipes that lost (or never had) isSample.
+    isSample: isSampleRecipe(recipe),
   });
 }
 
@@ -204,11 +211,44 @@ export async function importData(payload) {
 /** Remove sample recipes and any meal entries that pointed at them. */
 export async function removeSampleData() {
   const data = await loadAppData();
-  const sampleIds = new Set(data.recipes.filter((r) => r.isSample).map((r) => r.id));
-  data.recipes = data.recipes.filter((r) => !r.isSample);
+  const sampleIds = new Set(data.recipes.filter((r) => isSampleRecipe(r)).map((r) => r.id));
+  data.recipes = data.recipes.filter((r) => !isSampleRecipe(r));
   data.mealEntries = data.mealEntries.filter((e) => !sampleIds.has(e.recipeId));
   data.eatenLog = (data.eatenLog || []).filter((e) => !sampleIds.has(e.recipeId));
   data.meta.seeded = false;
+  return saveAppData(data);
+}
+
+/**
+ * Clear the meal plan (and optionally starter/sample recipes).
+ * User-created / imported recipes are never deleted.
+ * Also blanks plan-derived shopping list rows so the cleared plan
+ * does not keep showing up on Shopping.
+ *
+ * @param {{ clearSampleRecipes?: boolean }} [options]
+ */
+export async function resetMealPlan({ clearSampleRecipes = false } = {}) {
+  const data = await loadAppData();
+
+  data.mealEntries = [];
+  data.shopping = clearCurrentShoppingList(data.shopping || {});
+
+  if (clearSampleRecipes) {
+    const sampleIds = new Set(data.recipes.filter((r) => isSampleRecipe(r)).map((r) => r.id));
+    data.recipes = data.recipes.filter((r) => !isSampleRecipe(r));
+    data.eatenLog = (data.eatenLog || []).filter((e) => !sampleIds.has(e.recipeId));
+    data.meta = {
+      ...(data.meta || {}),
+      seeded: false,
+      planResetAt: new Date().toISOString(),
+    };
+  } else {
+    data.meta = {
+      ...(data.meta || {}),
+      planResetAt: new Date().toISOString(),
+    };
+  }
+
   return saveAppData(data);
 }
 

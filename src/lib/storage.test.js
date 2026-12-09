@@ -11,6 +11,7 @@ import {
   importData,
   loadAppData,
   removeSampleData,
+  resetMealPlan,
   saveAppData,
 } from "@/lib/storage";
 
@@ -58,6 +59,80 @@ describe("storage seed + export/import", () => {
     const cleaned = await removeSampleData();
     expect(cleaned.recipes.filter((r) => r.isSample)).toHaveLength(0);
     expect(cleaned.meta.seeded).toBe(false);
+  });
+
+  it("backfills isSample for known starter ids missing the flag", async () => {
+    const data = await loadAppData();
+    data.recipes[0] = { ...data.recipes[0], isSample: false };
+    await saveAppData(data);
+    const reloaded = await loadAppData();
+    expect(reloaded.recipes.find((r) => r.id === data.recipes[0].id)?.isSample).toBe(true);
+  });
+
+  it("clears meal plan only and blanks plan shopping without deleting samples", async () => {
+    const seeded = await loadAppData();
+    expect(seeded.mealEntries.length).toBeGreaterThan(0);
+    seeded.shopping = {
+      ...seeded.shopping,
+      checkedKeys: ["milk"],
+      manualItems: [{ id: "m1", key: "manual-m1", item: "paper towels" }],
+      suppressPlanItems: false,
+    };
+    seeded.recipes.push({
+      id: "custom-keep",
+      title: "My Soup",
+      categories: ["dinner"],
+      tags: [],
+      servings: 2,
+      ingredients: [],
+      steps: [],
+      isSample: false,
+    });
+    await saveAppData(seeded);
+
+    const cleared = await resetMealPlan({ clearSampleRecipes: false });
+    expect(cleared.mealEntries).toEqual([]);
+    expect(cleared.shopping.checkedKeys).toEqual([]);
+    expect(cleared.shopping.manualItems).toEqual([]);
+    expect(cleared.shopping.suppressPlanItems).toBe(true);
+    expect(cleared.recipes.some((r) => r.isSample)).toBe(true);
+    expect(cleared.recipes.some((r) => r.id === "custom-keep")).toBe(true);
+    expect(cleared.meta.seeded).toBe(true);
+
+    const again = await loadAppData();
+    expect(again.mealEntries).toEqual([]);
+    expect(again.recipes.some((r) => r.isSample)).toBe(true);
+  });
+
+  it("clears plan and sample recipes but keeps user recipes", async () => {
+    const seeded = await loadAppData();
+    seeded.recipes.push({
+      id: "custom-keep-2",
+      title: "Imported Chili",
+      categories: ["dinner"],
+      tags: [],
+      servings: 4,
+      ingredients: [],
+      steps: [],
+      isSample: false,
+    });
+    seeded.eatenLog = [
+      { id: "e1", recipeId: "sample-taco-salad", date: "2026-12-01", mealSlot: "dinner" },
+      { id: "e2", recipeId: "custom-keep-2", date: "2026-12-02", mealSlot: "dinner" },
+    ];
+    await saveAppData(seeded);
+
+    const cleared = await resetMealPlan({ clearSampleRecipes: true });
+    expect(cleared.mealEntries).toEqual([]);
+    expect(cleared.recipes.filter((r) => r.isSample)).toHaveLength(0);
+    expect(cleared.recipes.map((r) => r.id)).toEqual(["custom-keep-2"]);
+    expect(cleared.eatenLog.map((e) => e.id)).toEqual(["e2"]);
+    expect(cleared.meta.seeded).toBe(false);
+    expect(cleared.shopping.suppressPlanItems).toBe(true);
+
+    const again = await loadAppData();
+    expect(again.recipes.every((r) => !r.isSample)).toBe(true);
+    expect(again.mealEntries).toEqual([]);
   });
 
   it("rejects bad import payloads", async () => {

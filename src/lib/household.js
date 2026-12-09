@@ -4,6 +4,7 @@
  * unit tests stay fast and RLS-independent.
  */
 
+import { isSampleRecipe } from "@/lib/seed";
 import { resolveSiteUrl } from "@/lib/siteUrl";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -52,7 +53,7 @@ export function shouldOfferLocalUpload(localRoot) {
   if (!localRoot || typeof localRoot !== "object") return false;
   if (localRoot.meta?.cloudUploadedAt) return false;
   const recipes = localRoot.recipes || [];
-  const realRecipes = recipes.filter((r) => !r.isSample);
+  const realRecipes = recipes.filter((r) => !isSampleRecipe(r));
   const mealEntries = localRoot.mealEntries || [];
   const eatenLog = localRoot.eatenLog || [];
   const manuals = localRoot.shopping?.manualItems || [];

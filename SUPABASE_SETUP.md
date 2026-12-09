@@ -69,6 +69,8 @@ If the project already ran an older `setup_all.sql`, also run:
   so household create is atomic (and `households_select` matches the live policy).
 - [`supabase/migrations/20261209_revoke_invite_lookup_anon.sql`](supabase/migrations/20261209_revoke_invite_lookup_anon.sql)
   so `find_household_by_invite` is signed-in only (`anon` cannot execute it).
+- [`supabase/migrations/20261209_backfill_is_sample.sql`](supabase/migrations/20261209_backfill_is_sample.sql)
+  so known starter recipes are marked `is_sample` for meal-plan Reset.
 
 ### 5. Smoke-check in the app
 

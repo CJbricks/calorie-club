@@ -29,6 +29,7 @@ import {
   importData,
   loadAppData,
   removeSampleData,
+  resetMealPlan,
   saveAppData,
 } from "@/lib/storage";
 
@@ -409,6 +410,13 @@ export function DataProvider({ children }) {
       },
       removeSampleData: async () => {
         const next = await removeSampleData();
+        setData(next);
+        dataRef.current = next;
+        await pushCloud(next);
+        return next;
+      },
+      resetMealPlan: async (options) => {
+        const next = await resetMealPlan(options);
         setData(next);
         dataRef.current = next;
         await pushCloud(next);

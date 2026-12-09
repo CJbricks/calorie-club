@@ -30,8 +30,15 @@ import {
 import { dinnersForWeek, entriesForDay, makeEntryId, prepNotesForWeek } from "@/lib/plan";
 
 export default function MealPlanPage() {
-  const { ready, recipes, mealEntries, upsertMealEntry, removeMealEntry, updateShopping } =
-    useAppData();
+  const {
+    ready,
+    recipes,
+    mealEntries,
+    upsertMealEntry,
+    removeMealEntry,
+    updateShopping,
+    resetMealPlan,
+  } = useAppData();
   const [anchor, setAnchor] = useState(todayKey());
   const [view, setView] = useState("week"); // week | month
   const [selectedDay, setSelectedDay] = useState(todayKey());
@@ -39,6 +46,8 @@ export default function MealPlanPage() {
   const [slot, setSlot] = useState("dinner");
   const [recipeId, setRecipeId] = useState("");
   const [tonightOpen, setTonightOpen] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetBusy, setResetBusy] = useState(false);
 
   const week = useMemo(() => weekKeys(anchor), [anchor]);
   const monthDate = fromDateKey(anchor);
@@ -92,6 +101,17 @@ export default function MealPlanPage() {
       rangeStart: week[0],
       rangeEnd: week[6],
     });
+  }
+
+  async function runReset({ clearSampleRecipes }) {
+    if (resetBusy) return;
+    setResetBusy(true);
+    try {
+      await resetMealPlan({ clearSampleRecipes });
+      setResetOpen(false);
+    } finally {
+      setResetBusy(false);
+    }
   }
 
   return (
@@ -277,7 +297,60 @@ export default function MealPlanPage() {
         Uses this week ({friendlyDate(week[0])} – {friendlyDate(week[6])}).
       </p>
 
+      <div style={{ marginTop: 28, marginBottom: 8, textAlign: "center" }}>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          style={{ minHeight: 44, padding: "8px 14px", fontSize: "0.9rem" }}
+          onClick={() => setResetOpen(true)}
+        >
+          Reset meal plan
+        </button>
+        <p className="muted" style={{ marginTop: 6, marginBottom: 0, fontSize: "0.85rem" }}>
+          Clear the starter plan, or the plan and sample recipes.
+        </p>
+      </div>
+
       <TonightSheet open={tonightOpen} onClose={() => setTonightOpen(false)} />
+
+      <BottomSheet
+        open={resetOpen}
+        title="Reset meal plan?"
+        onClose={() => {
+          if (!resetBusy) setResetOpen(false);
+        }}
+      >
+        <p style={{ marginTop: 0 }}>
+          This clears dinners on the calendar and plan items on your shopping list.
+          Recipes you added or imported stay put.
+        </p>
+        <div style={{ display: "grid", gap: 10, marginTop: 16 }}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-block"
+            disabled={resetBusy}
+            onClick={() => runReset({ clearSampleRecipes: false })}
+          >
+            Clear meal plan only
+          </button>
+          <button
+            type="button"
+            className="btn btn-danger btn-block"
+            disabled={resetBusy}
+            onClick={() => runReset({ clearSampleRecipes: true })}
+          >
+            Clear plan and sample recipes
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-block"
+            disabled={resetBusy}
+            onClick={() => setResetOpen(false)}
+          >
+            Cancel
+          </button>
+        </div>
+      </BottomSheet>
 
       <BottomSheet
         open={sheetOpen}
