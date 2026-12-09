@@ -42,7 +42,7 @@ npm start     # serve the build
 | **Meal Plan** | `/plan` | Week calendar (default) / month toggle; dinners + prep notes; shopping jump |
 | **Shopping List** | `/shopping` | Build a list from a date range of the plan |
 
-Settings / backup live at `/settings` (linked from the footer), so the top bar stays at three items.
+Account / family sharing lives at `/account` (header person icon). Settings / backups stay at `/settings` (footer link). The top bar keeps three nav items.
 
 ### Features
 

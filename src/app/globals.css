@@ -495,6 +495,67 @@ body:has([data-og-source="true"]) footer {
   letter-spacing: 0.01em;
 }
 
+/* Brand row: centered wordmark with account icon pinned top-right. */
+.header-brand-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px 4px;
+  min-height: 52px;
+}
+
+.header-brand-balance {
+  width: 44px;
+  height: 44px;
+}
+
+.header-brand-center {
+  min-width: 0;
+  text-align: center;
+}
+
+.header-brand-subtitle {
+  text-align: center;
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+}
+
+.account-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--charcoal);
+  border-radius: 0;
+  flex-shrink: 0;
+}
+
+.account-icon-btn:hover,
+.account-icon-btn:focus-visible,
+.account-icon-btn.is-current {
+  color: var(--accent);
+  outline: none;
+}
+
+.account-icon-svg {
+  display: block;
+}
+
+.account-icon-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 1.5px solid var(--cream);
+  pointer-events: none;
+}
+
 .top-nav {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

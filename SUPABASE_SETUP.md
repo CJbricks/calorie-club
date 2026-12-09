@@ -65,7 +65,7 @@ Individual migration files under `supabase/migrations/` remain for reference; `s
 ### 5. Smoke-check in the app
 
 1. Open production (or a preview that has the env vars).
-2. Go to **Settings → Family** (or **Sign in**).
+2. Open the header **Account** icon (or **Sign in** / `/account`).
 3. Enter an email → open the magic link on the phone.
 4. First sign-in creates a household. Share the invite link/code with your partner.
 5. On first sign-in, if the phone already has recipes in IndexedDB, accept the **upload local data** prompt once.
