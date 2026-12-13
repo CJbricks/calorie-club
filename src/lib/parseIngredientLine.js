@@ -33,7 +33,7 @@ const UNIT_WORDS = [
   "pinches?",
   "bunches?",
   "packages?",
-  "pkg",
+  "pkgs?",
 ];
 
 const QTY_RE = /^(\d+\s+\d+\/\d+|\d+\/\d+|\d+[.,]\d+|\d+)(?:\s*-\s*(\d+\s+\d+\/\d+|\d+\/\d+|\d+[.,]\d+|\d+))?/;

@@ -17,6 +17,13 @@ describe("normalizeUnit", () => {
     expect(normalizeUnit("tablespoons")).toBe("tbsp");
     expect(normalizeUnit("lbs")).toBe("lb");
   });
+
+  it("maps package aliases to package", () => {
+    expect(normalizeUnit("package")).toBe("package");
+    expect(normalizeUnit("Packages")).toBe("package");
+    expect(normalizeUnit("pkg")).toBe("package");
+    expect(normalizeUnit("pkgs")).toBe("package");
+  });
 });
 
 describe("unitsCompatible", () => {

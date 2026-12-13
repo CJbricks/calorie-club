@@ -47,6 +47,29 @@ describe("parseIngredientLine", () => {
       item: "salt to taste",
     });
   });
+
+  it("normalizes package unit aliases", () => {
+    expect(parseIngredientLine("1 package egg noodles")).toMatchObject({
+      quantity: 1,
+      unit: "package",
+      item: "egg noodles",
+    });
+    expect(parseIngredientLine("2 packages cream cheese")).toMatchObject({
+      quantity: 2,
+      unit: "package",
+      item: "cream cheese",
+    });
+    expect(parseIngredientLine("1 pkg yeast")).toMatchObject({
+      quantity: 1,
+      unit: "package",
+      item: "yeast",
+    });
+    expect(parseIngredientLine("3 pkgs ramen")).toMatchObject({
+      quantity: 3,
+      unit: "package",
+      item: "ramen",
+    });
+  });
 });
 
 describe("importRecipeFromHtml", () => {

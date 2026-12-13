@@ -49,6 +49,7 @@ export const COMMON_UNITS = [
   "pinch",
   "bunch",
   "package",
+  "packages",
 ];
 
 /** Cuisine / vibe options for the "Try Something New" quiz. */
