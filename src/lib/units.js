@@ -150,16 +150,82 @@ export function scaleQuantity(quantity, fromServings, toServings) {
   return roundNice((Number(quantity) || 0) * (to / from));
 }
 
+/** Unicode vulgar fractions → ASCII "n/d" (shared by import + Qty parsing). */
+export const UNICODE_FRACTIONS = {
+  "¼": "1/4",
+  "½": "1/2",
+  "¾": "3/4",
+  "⅓": "1/3",
+  "⅔": "2/3",
+  "⅛": "1/8",
+  "⅜": "3/8",
+  "⅝": "5/8",
+  "⅞": "7/8",
+};
+
+/** Replace unicode fractions with spaced ASCII forms (e.g. "1½" → "1 1/2"). */
+export function normalizeUnicodeFractions(text) {
+  return String(text || "").replace(/[¼½¾⅓⅔⅛⅜⅝⅞]/g, (ch) => {
+    const frac = UNICODE_FRACTIONS[ch];
+    return frac ? ` ${frac}` : ch;
+  });
+}
+
+/**
+ * Parse a quantity from form input or an import token.
+ * Accepts decimals, simple/mixed fractions ("1/3", "1 1/2", "1-1/2"),
+ * and unicode fractions ("½", "1½"). Empty → ""; invalid /÷0 → null.
+ */
+export function parseQuantity(raw) {
+  if (raw === "" || raw == null) return "";
+  if (typeof raw === "number") {
+    return Number.isFinite(raw) ? raw : null;
+  }
+
+  let t = normalizeUnicodeFractions(String(raw))
+    .replace(/,/g, ".")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!t) return "";
+
+  // Mixed number with hyphen: "1-1/2" → "1 1/2"
+  t = t.replace(/^(\d+)\s*-\s*(\d+\s*\/\s*\d+)$/, "$1 $2");
+
+  const mixed = t.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if (mixed) {
+    const den = Number(mixed[3]);
+    if (!den) return null;
+    const n = Number(mixed[1]) + Number(mixed[2]) / den;
+    return Number.isFinite(n) ? n : null;
+  }
+
+  const frac = t.match(/^(\d+)\s*\/\s*(\d+)$/);
+  if (frac) {
+    const den = Number(frac[2]);
+    if (!den) return null;
+    const n = Number(frac[1]) / den;
+    return Number.isFinite(n) ? n : null;
+  }
+
+  if (!/^\d+(\.\d+)?$/.test(t)) return null;
+  const n = Number(t);
+  return Number.isFinite(n) ? n : null;
+}
+
 /** Format a quantity for display (use fractions for common kitchen values). */
 export function formatQuantity(quantity) {
-  const n = Number(quantity);
+  const parsed =
+    typeof quantity === "string" && /[\/¼½¾⅓⅔⅛⅜⅝⅞-]/.test(quantity)
+      ? parseQuantity(quantity)
+      : Number(quantity);
+  const n = parsed === "" || parsed == null ? Number.NaN : Number(parsed);
   if (!Number.isFinite(n) || n === 0) return "";
   const fractions = [
     [0.125, "1/8"],
     [0.25, "1/4"],
-    [0.333, "1/3"],
+    [1 / 3, "1/3"],
     [0.5, "1/2"],
-    [0.666, "2/3"],
+    [2 / 3, "2/3"],
     [0.75, "3/4"],
   ];
   const whole = Math.floor(n);

@@ -1,7 +1,7 @@
 /**
  * RecipeForm.js
- * Add/edit form for a recipe. Big tap targets, numeric keyboards for
- * quantities and times, optional cook time + oven temp below steps,
+ * Add/edit form for a recipe. Big tap targets, fraction-friendly Qty fields and numeric keyboards for
+ * times, optional cook time + oven temp below steps,
  * and photo upload stored as a local data URL.
  */
 
@@ -16,6 +16,17 @@ import {
   formatOvenTemp,
   normalizeOvenTempUnit,
 } from "@/lib/recipeMeta";
+import { formatQuantity, parseQuantity } from "@/lib/units";
+
+/** Show common fractions in the Qty field when loading a recipe. */
+function quantityForInput(quantity) {
+  if (quantity === "" || quantity == null) return "";
+  const formatted = formatQuantity(quantity);
+  if (formatted) return formatted;
+  const parsed = parseQuantity(quantity);
+  if (parsed === "" || parsed == null) return "";
+  return formatQuantity(parsed) || String(parsed);
+}
 
 function newId(prefix) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -32,6 +43,10 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
     page: initial.page || "",
     ovenTemp: initial.ovenTemp ?? "",
     ovenTempUnit: normalizeOvenTempUnit(initial.ovenTempUnit),
+    ingredients: (initial.ingredients || []).map((ing) => ({
+      ...ing,
+      quantity: quantityForInput(ing.quantity),
+    })),
   });
   const [tagDraft, setTagDraft] = useState("");
   const [saving, setSaving] = useState(false);
@@ -126,14 +141,27 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
             ? ""
             : Number(recipe.caloriesPerServing) || "",
         ingredients: (recipe.ingredients || [])
-          .map((ing) => ({
-            ...ing,
-            item: String(ing.item || "").trim(),
-            note: String(ing.note || "").trim(),
-            unit: String(ing.unit || "").trim(),
-            quantity:
-              ing.quantity === "" || ing.quantity == null ? "" : Number(ing.quantity),
-          }))
+          .map((ing) => {
+            const item = String(ing.item || "").trim();
+            const rawQty = ing.quantity;
+            let quantity = "";
+            if (rawQty !== "" && rawQty != null) {
+              const parsed = parseQuantity(rawQty);
+              if (parsed === null) {
+                throw new Error(
+                  `Couldn't read quantity "${rawQty}"${item ? ` for ${item}` : ""}. Try 1/3, 1 1/2, or 0.5.`,
+                );
+              }
+              quantity = parsed === "" ? "" : parsed;
+            }
+            return {
+              ...ing,
+              item,
+              note: String(ing.note || "").trim(),
+              unit: String(ing.unit || "").trim(),
+              quantity,
+            };
+          })
           .filter((ing) => ing.item),
         steps: (recipe.steps || [])
           .map((s) => ({ ...s, text: String(s.text || "").trim() }))
@@ -342,11 +370,12 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
             <div className="field" style={{ marginBottom: 8 }}>
               <label>Qty</label>
               <input
-                type="number"
-                inputMode="decimal"
-                step="any"
+                type="text"
                 value={ing.quantity}
                 onChange={(e) => updateIngredient(index, "quantity", e.target.value)}
+                placeholder="e.g. 1/3"
+                autoComplete="off"
+                enterKeyHint="next"
               />
             </div>
             <div className="field" style={{ marginBottom: 8 }}>

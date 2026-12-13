@@ -5,7 +5,7 @@
  * line becomes `item` so nothing is lost.
  */
 
-import { normalizeUnit } from "@/lib/units";
+import { normalizeUnicodeFractions, normalizeUnit, parseQuantity } from "@/lib/units";
 
 const UNIT_WORDS = [
   "teaspoons?",
@@ -36,21 +36,10 @@ const UNIT_WORDS = [
   "pkgs?",
 ];
 
-const QTY_RE = /^(\d+\s+\d+\/\d+|\d+\/\d+|\d+[.,]\d+|\d+)(?:\s*-\s*(\d+\s+\d+\/\d+|\d+\/\d+|\d+[.,]\d+|\d+))?/;
+// Include "1-1/2" as a mixed qty (not a 1–2 range) before plain digits.
+const QTY_RE =
+  /^(\d+\s+\d+\/\d+|\d+-\d+\/\d+|\d+\/\d+|\d+[.,]\d+|\d+)(?:\s*-\s*(\d+\s+\d+\/\d+|\d+\/\d+|\d+[.,]\d+|\d+))?/;
 const UNIT_RE = new RegExp(`^(${UNIT_WORDS.join("|")})\\b`, "i");
-
-function parseFraction(token) {
-  const t = String(token || "").trim().replace(",", ".");
-  if (!t) return null;
-  const mixed = t.match(/^(\d+)\s+(\d+)\/(\d+)$/);
-  if (mixed) {
-    return Number(mixed[1]) + Number(mixed[2]) / Number(mixed[3]);
-  }
-  const frac = t.match(/^(\d+)\/(\d+)$/);
-  if (frac) return Number(frac[1]) / Number(frac[2]);
-  const n = Number(t);
-  return Number.isFinite(n) ? n : null;
-}
 
 /**
  * @param {string} line
@@ -62,16 +51,16 @@ export function parseIngredientLine(line) {
     return { quantity: "", unit: "", item: "", note: "", raw: "" };
   }
 
-  let rest = raw;
+  let rest = normalizeUnicodeFractions(raw).replace(/\s+/g, " ").trim();
   let quantity = "";
   let unit = "";
 
   const qtyMatch = rest.match(QTY_RE);
   if (qtyMatch) {
-    const a = parseFraction(qtyMatch[1]);
-    const b = qtyMatch[2] ? parseFraction(qtyMatch[2]) : null;
-    if (a != null) {
-      quantity = b != null ? (a + b) / 2 : a;
+    const a = parseQuantity(qtyMatch[1]);
+    const b = qtyMatch[2] != null ? parseQuantity(qtyMatch[2]) : null;
+    if (a !== "" && a != null) {
+      quantity = b !== "" && b != null ? (a + b) / 2 : a;
       rest = rest.slice(qtyMatch[0].length).trim();
     }
   }
