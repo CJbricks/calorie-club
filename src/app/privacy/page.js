@@ -85,11 +85,12 @@ export default function PrivacyPage() {
             succeeds. We don{"\u2019"}t claim ownership of that content.
           </p>
           <p>
-            From-photo import sends temporary photos to a vision model through
-            Vercel{"\u2019"}s AI Gateway so we can pre-fill the form. Those photos
-            are not saved in Calorie Club. Only a daily count of imports per
-            household is stored. You review and tap Save before anything is kept
-            as a recipe.
+            From-photo and Speak-it import send temporary photos or audio to a
+            model through Vercel{"\u2019"}s AI Gateway so we can pre-fill the form.
+            Those files are not saved in Calorie Club. Only a daily count of
+            imports per household is stored. You review and tap Save before
+            anything is kept as a recipe. Step mic dictation may use the same
+            path when the browser{"\u2019"}s built-in speech tools are unavailable.
           </p>
         </section>
 

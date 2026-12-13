@@ -1,7 +1,7 @@
 /**
  * recipes/new/page.js
- * Create a brand-new recipe — type it in, paste a link, paste text, or
- * import from photos to pre-fill the form (nothing is saved until Save).
+ * Create a brand-new recipe — type it in, paste a link, paste text,
+ * import from photos, or speak it to pre-fill the form (nothing is saved until Save).
  */
 
 "use client";
@@ -12,6 +12,7 @@ import { AppShell } from "@/components/AppShell";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { PageHero } from "@/components/PageHero";
 import { RecipeForm } from "@/components/RecipeForm";
+import { VoiceRecordControl } from "@/components/VoiceRecordControl";
 import { useAuth } from "@/components/AuthProvider";
 import { useAppData } from "@/components/DataProvider";
 import {
@@ -53,10 +54,11 @@ function NewRecipeInner() {
   const { ready, upsertRecipe } = useAppData();
   const { configured, isSignedIn, household } = useAuth();
   const sharedUrl = sharedRecipeUrl(params);
-  const [mode, setMode] = useState(sharedUrl ? "link" : "form"); // link | paste | photo | form
+  const [mode, setMode] = useState(sharedUrl ? "link" : "form"); // link | paste | photo | voice | form
   const [link, setLink] = useState(sharedUrl);
   const [pasteText, setPasteText] = useState("");
   const [photos, setPhotos] = useState([]); // { id, previewUrl, dataUrl, mediaType }
+  const [voiceRecording, setVoiceRecording] = useState(null); // { dataUrl, mediaType }
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState("");
   const [showPasteFallback, setShowPasteFallback] = useState(false);
@@ -215,11 +217,53 @@ function NewRecipeInner() {
     }
   }
 
+  async function importFromVoice(e) {
+    e?.preventDefault?.();
+    if (!configured || !isSignedIn || !household?.id) {
+      setImportError(
+        "Sign in on Account (and join a household) to import from voice. Or use Paste text.",
+      );
+      setShowPasteFallback(true);
+      return;
+    }
+    if (!voiceRecording?.dataUrl) {
+      setImportError("Record the recipe first, then tap Fill recipe.");
+      return;
+    }
+    setImporting(true);
+    setImportError("");
+    try {
+      const res = await fetch("/api/recipes/from-voice", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          mode: "recipe",
+          audio: {
+            dataUrl: voiceRecording.dataUrl,
+            mediaType: voiceRecording.mediaType,
+          },
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (data.canPaste) setShowPasteFallback(true);
+        throw new Error(data.error || "Voice import failed.");
+      }
+      applyDraft(setInitial, setFormKey, setMode, data.recipe);
+      setShowPasteFallback(false);
+      setVoiceRecording(null);
+    } catch (err) {
+      setImportError(err?.message || "Voice import failed.");
+    } finally {
+      setImporting(false);
+    }
+  }
+
   return (
     <AppShell>
       <PageHero
         title="New recipe"
-        subtitle="Type it in, paste a link or text, or snap a photo."
+        subtitle="Type it in, paste a link or text, snap a photo, or speak it."
         imageSrc="/hero-kitchen.jpg"
         imageAlt="A man and woman cooking together at a gas range in a warm kitchen"
         objectPosition="38% 45%"
@@ -256,6 +300,13 @@ function NewRecipeInner() {
           onClick={() => setMode("photo")}
         >
           From photo
+        </button>
+        <button
+          type="button"
+          className={`chip ${mode === "voice" ? "active" : ""}`}
+          onClick={() => setMode("voice")}
+        >
+          Speak it
         </button>
       </div>
 
@@ -520,6 +571,88 @@ function NewRecipeInner() {
             disabled={importing || photos.length === 0}
           >
             {importing ? "Reading photos…" : "Import from photos"}
+          </button>
+        </form>
+      ) : null}
+
+      {mode === "voice" ? (
+        <form onSubmit={importFromVoice} className="card" style={{ padding: 16, marginBottom: 16 }}>
+          <p className="muted" style={{ marginTop: 0 }}>
+            Speak the recipe — title, ingredients, and steps. We’ll fill the form
+            for review — nothing is saved until you tap Save. Audio is not stored.
+          </p>
+          {!configured || !isSignedIn || !household?.id ? (
+            <p className="muted" style={{ marginTop: 0 }}>
+              Voice import needs a signed-in household account. You can still{" "}
+              <button
+                type="button"
+                className="linkish"
+                style={{
+                  background: "none",
+                  border: 0,
+                  padding: 0,
+                  color: "var(--accent)",
+                  textDecoration: "underline",
+                  cursor: "pointer",
+                  font: "inherit",
+                }}
+                onClick={() => setMode("paste")}
+              >
+                Paste text
+              </button>{" "}
+              without signing in.
+            </p>
+          ) : null}
+
+          <VoiceRecordControl
+            disabled={importing}
+            onRecordingChange={(rec) => {
+              setVoiceRecording(
+                rec
+                  ? { dataUrl: rec.dataUrl, mediaType: rec.mediaType }
+                  : null,
+              );
+              setImportError("");
+            }}
+          />
+
+          {importing ? (
+            <p role="status" style={{ marginTop: 12 }}>
+              Listening for your recipe… this can take several seconds.
+            </p>
+          ) : null}
+
+          {importError ? (
+            <p style={{ color: "var(--danger)" }} role="alert">
+              {importError}{" "}
+              {showPasteFallback ? (
+                <button
+                  type="button"
+                  className="linkish"
+                  style={{
+                    background: "none",
+                    border: 0,
+                    padding: 0,
+                    color: "var(--accent)",
+                    textDecoration: "underline",
+                    cursor: "pointer",
+                    font: "inherit",
+                  }}
+                  onClick={() => setMode("paste")}
+                >
+                  Paste text instead
+                </button>
+              ) : null}
+            </p>
+          ) : null}
+
+          <button
+            type="submit"
+            className="btn btn-accent btn-block"
+            style={{ marginTop: 12 }}
+            disabled={importing || !voiceRecording?.dataUrl}
+          >
+            {importing ? "Filling recipe…" : "Fill recipe"}
           </button>
         </form>
       ) : null}

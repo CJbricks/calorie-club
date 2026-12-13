@@ -79,7 +79,7 @@ If the project already ran an older `setup_all.sql`, also run:
 - [`supabase/migrations/20261209_backfill_is_sample.sql`](supabase/migrations/20261209_backfill_is_sample.sql)
   so known starter recipes are marked `is_sample` for meal-plan Reset.
 
-## Photo import (Vercel AI Gateway)
+## Photo & voice import (Vercel AI Gateway)
 
 After the SQL above is applied:
 
@@ -87,14 +87,17 @@ After the SQL above is applied:
    deployments (AI Gateway uses the deployment OIDC token — no key needed in
    Production/Preview). Open team AI Gateway
    (https://vercel.com/cj-christians-projects/~/ai-gateway) and **add a credit
-   card** so free/paid Gateway credit can be used — without that, vision calls
-   return 403.
-2. Optional: set `PHOTO_IMPORT_MODEL` (default `google/gemini-2.5-flash`).
+   card** so free/paid Gateway credit can be used — without that, vision/audio
+   calls return 403.
+2. Optional: set `PHOTO_IMPORT_MODEL` (default `google/gemini-2.5-flash`) and/or
+   `VOICE_IMPORT_MODEL` (falls back to `PHOTO_IMPORT_MODEL`, then Gemini 2.5 Flash).
 3. For local `npm run dev`, set `AI_GATEWAY_API_KEY` in `.env.local` (OIDC is
    automatic only on Vercel deployments).
 
-Photos sent to `/api/recipes/from-photo` are processed in memory and never written
-to Supabase Storage or recipe rows.
+Photos and audio sent to `/api/recipes/from-photo` and `/api/recipes/from-voice`
+are processed in memory and never written to Supabase Storage or recipe rows.
+Voice import reuses the same `photo_import_usage` daily quota RPCs — no extra
+migration.
 
 ### 5. Smoke-check in the app
 
