@@ -804,6 +804,40 @@ body:has([data-og-source="true"]) footer {
   color: var(--cream);
 }
 
+/* Voice recording indicator (Speak it / step mic). */
+@keyframes voice-rec-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.voice-rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+  display: inline-block;
+  flex-shrink: 0;
+  animation: voice-rec-pulse 1.1s ease-in-out infinite;
+}
+
+.step-mic-btn {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 8px 12px;
+  flex-shrink: 0;
+}
+
+.step-mic-btn[aria-pressed="true"] {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
 /* Family Favorite star — large phone tap target, filled vs outline. */
 .favorite-star {
   display: inline-flex;

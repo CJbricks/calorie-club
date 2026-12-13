@@ -6,6 +6,11 @@
 
 import { generateText, Output } from "ai";
 import {
+  checkDailyQuota,
+  consumeDailyQuota,
+  requireHouseholdUser,
+} from "@/lib/importAuthQuota";
+import {
   mapPhotoRecipeToApp,
   PHOTO_IMPORT_DAILY_LIMIT,
   PHOTO_IMPORT_MAX_IMAGES,
@@ -13,7 +18,6 @@ import {
   photoRecipeSchema,
   resolvePhotoImportModel,
 } from "@/lib/photoImport";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -79,129 +83,12 @@ function decodeImagePayload(item, index) {
   };
 }
 
-async function requireHouseholdUser() {
-  const supabase = await getSupabaseServerClient();
-  if (!supabase) {
-    return {
-      error: Response.json(
-        { error: `Sign in on Account to import from photos.${PASTE_HINT}`, canPaste: true },
-        { status: 401 },
-      ),
-    };
-  }
-
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (userError || !user) {
-    return {
-      error: Response.json(
-        { error: `Sign in on Account to import from photos.${PASTE_HINT}`, canPaste: true },
-        { status: 401 },
-      ),
-    };
-  }
-
-  const { data: membership, error: memberError } = await supabase
-    .from("household_members")
-    .select("household_id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (memberError || !membership?.household_id) {
-    return {
-      error: Response.json(
-        {
-          error: `Join or create a household on Account before importing photos.${PASTE_HINT}`,
-          canPaste: true,
-        },
-        { status: 403 },
-      ),
-    };
-  }
-
-  return { supabase, user, householdId: membership.household_id };
-}
-
-function quotaRpcMissing(error) {
-  return /check_photo_import_quota|try_consume_photo_import|function .* does not exist/i.test(
-    error?.message || "",
-  );
-}
-
-function quotaSetupErrorResponse() {
-  return Response.json(
-    {
-      error:
-        "Photo import isn’t set up on the database yet. Ask CJ to run the latest Supabase SQL, or use Paste text.",
-      canPaste: true,
-    },
-    { status: 503 },
-  );
-}
-
-function quotaDeniedResponse(row) {
-  const used = row?.used ?? PHOTO_IMPORT_DAILY_LIMIT;
-  const limit = row?.daily_limit ?? PHOTO_IMPORT_DAILY_LIMIT;
-  return Response.json(
-    {
-      error: `This household has used all ${limit} photo imports for today (${used}/${limit}). Try again tomorrow, or use Paste text.`,
-      canPaste: true,
-      used,
-      dailyLimit: limit,
-    },
-    { status: 429 },
-  );
-}
-
-/** Read-only check: does not increment today's count. */
-async function checkDailyQuota(supabase) {
-  const { data, error } = await supabase.rpc("check_photo_import_quota", {
-    p_daily_limit: PHOTO_IMPORT_DAILY_LIMIT,
-  });
-
-  if (error) {
-    if (quotaRpcMissing(error)) {
-      return { error: quotaSetupErrorResponse() };
-    }
-    return {
-      error: Response.json(
-        { error: `Couldn’t check today’s photo import limit.${PASTE_HINT}`, canPaste: true },
-        { status: 500 },
-      ),
-    };
-  }
-
-  const row = Array.isArray(data) ? data[0] : data;
-  if (!row?.allowed) {
-    return { error: quotaDeniedResponse(row) };
-  }
-
-  return { used: row.used, dailyLimit: row.daily_limit ?? PHOTO_IMPORT_DAILY_LIMIT };
-}
-
-/** Increment after a successful model read. */
-async function consumeDailyQuota(supabase) {
-  const { data, error } = await supabase.rpc("try_consume_photo_import", {
-    p_daily_limit: PHOTO_IMPORT_DAILY_LIMIT,
-  });
-
-  if (error) {
-    return { error };
-  }
-
-  const row = Array.isArray(data) ? data[0] : data;
-  if (!row?.allowed) {
-    return { denied: true, used: row?.used, dailyLimit: row?.daily_limit };
-  }
-
-  return { used: row.used, dailyLimit: row.daily_limit ?? PHOTO_IMPORT_DAILY_LIMIT };
-}
-
 export async function POST(request) {
-  const auth = await requireHouseholdUser();
+  const auth = await requireHouseholdUser({
+    signInError: `Sign in on Account to import from photos.${PASTE_HINT}`,
+    householdError: `Join or create a household on Account before importing photos.${PASTE_HINT}`,
+    canPaste: true,
+  });
   if (auth.error) return auth.error;
 
   let body;
@@ -242,7 +129,14 @@ export async function POST(request) {
   }
 
   // Check the cap before calling the model so failures don't burn a slot.
-  const quota = await checkDailyQuota(auth.supabase);
+  const quota = await checkDailyQuota(auth.supabase, {
+    setupError:
+      "Photo import isn’t set up on the database yet. Ask CJ to run the latest Supabase SQL, or use Paste text.",
+    checkFailedError: `Couldn’t check today’s photo import limit.${PASTE_HINT}`,
+    deniedError: (used, limit) =>
+      `This household has used all ${limit} photo imports for today (${used}/${limit}). Try again tomorrow, or use Paste text.`,
+    canPaste: true,
+  });
   if (quota.error) return quota.error;
 
   const model = resolvePhotoImportModel();

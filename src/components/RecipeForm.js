@@ -7,7 +7,8 @@
 
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { StepMicButton } from "@/components/StepMicButton";
 import { COMMON_UNITS, RECIPE_CATEGORIES } from "@/lib/constants";
 import { normalizeCategories } from "@/lib/eaten";
 import {
@@ -35,6 +36,7 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
   const [tagDraft, setTagDraft] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const pendingDictateStepIdRef = useRef(null);
 
   function update(field, value) {
     setRecipe((r) => ({ ...r, [field]: value }));
@@ -414,7 +416,25 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
       </h2>
       {(recipe.steps || []).map((step, index) => (
         <div key={step.id || index} className="field">
-          <label htmlFor={`step-${index}`}>Step {index + 1}</label>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              marginBottom: 6,
+            }}
+          >
+            <label htmlFor={`step-${index}`} style={{ marginBottom: 0 }}>
+              Step {index + 1}
+            </label>
+            <StepMicButton
+              existingText={step.text}
+              label="Dictate step"
+              onText={(text) => updateStep(index, text)}
+              disabled={saving}
+            />
+          </div>
           <textarea
             id={`step-${index}`}
             value={step.text}
@@ -435,19 +455,54 @@ export function RecipeForm({ initial, onSubmit, onCancel, submitLabel = "Save" }
           </button>
         </div>
       ))}
-      <button
-        type="button"
-        className="btn btn-ghost btn-block"
-        style={{ marginBottom: 16 }}
-        onClick={() =>
-          setRecipe((r) => ({
-            ...r,
-            steps: [...r.steps, { id: newId("step"), text: "" }],
-          }))
-        }
+      <div
+        style={{
+          display: "flex",
+          gap: 8,
+          alignItems: "stretch",
+          marginBottom: 16,
+        }}
       >
-        Add step
-      </button>
+        <button
+          type="button"
+          className="btn btn-ghost btn-block"
+          style={{ marginBottom: 0 }}
+          onClick={() =>
+            setRecipe((r) => ({
+              ...r,
+              steps: [...r.steps, { id: newId("step"), text: "" }],
+            }))
+          }
+        >
+          Add step
+        </button>
+        <StepMicButton
+          existingText=""
+          label="Dictate new step"
+          disabled={saving}
+          onSessionEnd={() => {
+            pendingDictateStepIdRef.current = null;
+          }}
+          onText={(text) => {
+            const spoken = String(text || "").trim();
+            if (!spoken) return;
+            setRecipe((r) => {
+              const steps = r.steps.slice();
+              const pendingId = pendingDictateStepIdRef.current;
+              const index = pendingId
+                ? steps.findIndex((s) => s.id === pendingId)
+                : -1;
+              if (index >= 0) {
+                steps[index] = { ...steps[index], text: spoken };
+                return { ...r, steps };
+              }
+              const id = newId("step");
+              pendingDictateStepIdRef.current = id;
+              return { ...r, steps: [...steps, { id, text: spoken }] };
+            });
+          }}
+        />
+      </div>
 
       <h2 className="section-title" style={{ fontSize: "1.25rem" }}>
         Cook time &amp; temp
