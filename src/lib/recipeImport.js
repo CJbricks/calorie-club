@@ -7,6 +7,7 @@
 import { durationToMinutes } from "@/lib/iso8601";
 import { parseIngredientLine } from "@/lib/parseIngredientLine";
 import { normalizeOvenTempUnit } from "@/lib/recipeMeta";
+import { normalizeUnicodeFractions } from "@/lib/units";
 
 function newId(prefix) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -297,25 +298,6 @@ function stripMarkdownDecor(line) {
     .replace(/\[([^\]]+)]\([^)]*\)/g, "$1")
     .replace(/[*_`]+/g, "")
     .trim();
-}
-
-const UNICODE_FRACTIONS = {
-  "¼": "1/4",
-  "½": "1/2",
-  "¾": "3/4",
-  "⅓": "1/3",
-  "⅔": "2/3",
-  "⅛": "1/8",
-  "⅜": "3/8",
-  "⅝": "5/8",
-  "⅞": "7/8",
-};
-
-function normalizeUnicodeFractions(text) {
-  return String(text || "").replace(/[¼½¾⅓⅔⅛⅜⅝⅞]/g, (ch) => {
-    const frac = UNICODE_FRACTIONS[ch];
-    return frac ? ` ${frac}` : ch;
-  });
 }
 
 /** Clean a bullet / checkbox ingredient line from reader markdown or paste. */
