@@ -48,6 +48,7 @@ const ALIASES = {
   package: "package",
   packages: "package",
   pkg: "package",
+  pkgs: "package",
 };
 
 /** Volume family, stored internally as teaspoons. */

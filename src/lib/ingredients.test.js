@@ -47,6 +47,17 @@ describe("combineIngredients", () => {
     expect(combined).toHaveLength(2);
   });
 
+  it("merges package aliases for the same item", () => {
+    const combined = combineIngredients([
+      { quantity: 1, unit: "package", item: "cream cheese" },
+      { quantity: 2, unit: "pkgs", item: "Cream Cheese" },
+      { quantity: 1, unit: "pkg", item: "cream cheese" },
+    ]);
+    expect(combined).toHaveLength(1);
+    expect(combined[0].quantity).toBe(4);
+    expect(combined[0].unit).toBe("package");
+  });
+
   it("merges no-quantity seasoning lines", () => {
     const combined = combineIngredients([
       { quantity: "", unit: "", item: "salt", note: "to taste" },

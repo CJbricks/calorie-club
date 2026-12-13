@@ -347,7 +347,7 @@ function looksLikeIngredientLine(line) {
   }
   return (
     /^(\d|¼|½|¾|⅓|⅔)/.test(cleaned) ||
-    /\b(cups?|tbsp|tsp|tablespoons?|teaspoons?|ounces?|oz|pounds?|lbs?|grams?|kg|ml|cloves?|pinch|package|can)\b/i.test(
+    /\b(cups?|tbsp|tsp|tablespoons?|teaspoons?|ounces?|oz|pounds?|lbs?|grams?|kg|ml|cloves?|pinch|packages?|pkgs?|cans?)\b/i.test(
       cleaned,
     )
   );
